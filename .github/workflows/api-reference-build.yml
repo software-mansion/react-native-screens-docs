@@ -1,0 +1,105 @@
+# Says in the issue of api-reference.yml when the bot's pull request does not build: auto-merge
+# waits, and so do the library commits after it. Apart from api-reference.yml because it runs after
+# every build of `docs publish`, and that workflow's runs would drown among them. The constants and
+# functions are in .github/scripts/api-reference.sh.
+name: api reference build
+
+on:
+  workflow_run:
+    workflows: [docs publish]
+    types: [completed]
+
+# One at a time, so that the issue says it once.
+concurrency: api-reference-build
+
+permissions: {}
+
+jobs:
+  build-failed:
+    if: >-
+      github.repository == 'software-mansion/react-native-screens-docs' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      !contains(fromJSON('["success", "cancelled", "skipped", "neutral"]'), github.event.workflow_run.conclusion) &&
+      github.event.workflow_run.head_branch == 'bot/api-reference' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: screens-docs-bot
+    steps:
+      - name: Get the bot's token
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SCREENS_DOCS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.SCREENS_DOCS_BOT_PRIVATE_KEY }}
+          permission-contents: read
+          permission-issues: write
+          permission-pull-requests: read
+
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Open or add to the issue
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_URL: ${{ github.event.workflow_run.html_url }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          source .github/scripts/api-reference.sh
+          pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" -f base=main \
+            --jq "map(select(.head.sha == \"$HEAD_SHA\")) | .[0].number // empty")
+          if [ -z "$pr" ]; then
+            echo "::notice::No open pull request has $HEAD_SHA; the build is of an older one."
+            exit 0
+          fi
+          issue=$(open_issue)
+          if [ -n "$issue" ]; then
+            said=$(issue_text "$issue")
+            # Read back: see .github/scripts/api-reference.sh.
+            if grep -qF "#$pr does not build" <<< "$said"; then
+              echo "::notice::#$issue already says that #$pr does not build."
+              exit 0
+            fi
+          fi
+
+          text="#$pr does not build ($BUILD_URL), so it is not merged and the library commits after it wait. If the failure was temporary, re-run the build. Otherwise fix the cause on main, then run **api reference** by hand, which updates #$pr."
+          # What it brings in, as api-reference.yml writes it in the commit message and title: the
+          # library commit, and for a change of the generator alone, the docs commit that changed it.
+          message=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA" --jq .commit.message)
+          commit=$(grep -F "$LIBRARY/commit/" <<< "$message" | grep -oE '[0-9a-f]{40}$' | tail -1 || true)
+          if grep -q '^chore(docs): regenerate the API reference for ' <<< "$message"; then
+            entry=${commit:+$(entry_of "$commit")}
+            if [ -n "$entry" ]; then
+              text+=$'\n\n'"It brings in $entry."
+            fi
+          else
+            generator=$(grep -F "https://github.com/$GITHUB_REPOSITORY/commit/" <<< "$message" | grep -oE '[0-9a-f]{40}$' | tail -1 || true)
+            entry=${generator:+$(entry_in "$GITHUB_REPOSITORY" "$generator")}
+            if [ -n "$entry" ]; then
+              text+=$'\n\n'"It brings in the generator change of $entry."
+            fi
+          fi
+          # The library commits after it. The runs after this one add those merged later.
+          if [ -n "$commit" ]; then
+            items=
+            for after in $(library_commits "$commit" || true); do
+              entry=$(entry_of "$after")
+              if [ -n "$entry" ]; then
+                items+=$'\n'"- $entry"
+              fi
+            done
+            if [ -n "$items" ]; then
+              text+=$'\n\n'"Waiting for #$pr:$items"
+            fi
+          fi
+
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$text"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body "$text"
+          fi
