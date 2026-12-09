@@ -1,8 +1,9 @@
 # Keeps `next`'s API reference up to date with the library's `main`, through one pull request from
-# `bot/api-reference` with a commit for each library commit that changes the reference. Every run,
-# whatever started it, moves the commits it already has onto the docs' `main`, or makes them again if
-# they no longer apply, and adds those that are missing. A run that fails leaves the pull request as
-# it is and opens an issue, which the next one that succeeds closes.
+# `bot/api-reference` with a commit for each library commit that changes the reference; whoever
+# merged that commit's pull request in the library is asked to merge the bot's. Every run, whatever
+# started it, moves the commits it already has onto the docs' `main`, or makes them again if they no
+# longer apply, and adds those that are missing. A run that fails leaves the pull request as it is
+# and opens an issue, which the next one that succeeds closes.
 name: api reference
 
 on:
@@ -162,6 +163,7 @@ jobs:
           STACK: ${{ needs.generate.outputs.stack }}
         run: |
           pulls="repos/$GITHUB_REPOSITORY/pulls"
+          library=repos/software-mansion/react-native-screens
           pr=$(gh api --method GET "$pulls" -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" -f base=main --jq '.[0].number // empty')
           if [ -n "$pr" ] && git log --format='%ae%n%ce' "origin/main..origin/$BRANCH" | grep -qvxF "$BOT_EMAIL"; then
             echo "::warning::#$pr has commits that are not the bot's, so it is left as it is."
@@ -178,6 +180,9 @@ jobs:
           # As in `generate`, so that its patches apply.
           git checkout --quiet --detach "$STACK"
           git rebase --quiet "$MAIN"
+          # The open pull request's body: whoever merged a library commit it lists was already asked.
+          listed=${pr:+$(gh api "$pulls/$pr" --jq .body)}
+          mentions=
           for patch in "$RUNNER_TEMP"/patches/*.patch; do
             # Only the index: nothing from the patch is written to disk.
             git apply --cached --allow-empty "$patch"
@@ -195,8 +200,18 @@ jobs:
               subject="chore(docs): regenerate the API reference with the changed generator"
             else
               # `#1` would link to the docs' own pull request, and `@name` would notify.
-              subject=$(gh api "repos/software-mansion/react-native-screens/commits/$commit" --jq '.commit.message | split("\n")[0]')
+              subject=$(gh api "$library/commits/$commit" --jq '.commit.message | split("\n")[0]')
               subject=$(sed -E 's/ \(#[0-9]+\)$//; s/\B@+|#//g' <<< "$subject")
+              if ! grep -qF "$LIBRARY/commit/$commit" <<< "$listed"; then
+                # The pull request this commit is the merge of; none for a commit pushed directly.
+                library_pr=$(gh api "$library/commits/$commit/pulls" \
+                  --jq "map(select(.merge_commit_sha == \"$commit\")) | .[0].number // empty")
+                if [ -n "$library_pr" ]; then
+                  # A person, not a bot such as a merge queue.
+                  merged_by=$(gh api "$library/pulls/$library_pr" --jq '.merged_by | select(.type == "User") | .login')
+                  mentions+=${merged_by:+ @$merged_by}
+                fi
+              fi
             fi
             git commit --quiet -m "$subject" -m "$LIBRARY/commit/$commit"
           done
@@ -231,7 +246,10 @@ jobs:
           if [ -n "$pr" ]; then
             gh api --method PATCH "$pulls/$pr" -f title="$title" -f body="$body" --jq .html_url
           else
-            gh api "$pulls" -f title="$title" -f body="$body" -f head="$BRANCH" -f base=main --jq .html_url
+            pr=$(gh api "$pulls" -f title="$title" -f body="$body" -f head="$BRANCH" -f base=main --jq .number)
+          fi
+          if [ -n "$mentions" ]; then
+            gh pr comment "$pr" --body "$(printf '%s\n' $mentions | sort -u | xargs), a pull request you merged to the library's main changed the API reference. Please check its commit here and merge this pull request."
           fi
 
   report:
