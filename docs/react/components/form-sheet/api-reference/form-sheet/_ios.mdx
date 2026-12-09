@@ -1,0 +1,22 @@
+import Anchor from '@theme/MDXComponents/A';
+
+<Anchor id="form-sheet-ios" />
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26.1"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L26"}>
+#### ios.backgroundEffect {#form-sheet-ios-backgroundeffect}
+</ReferenceHeading>
+
+```ts
+backgroundEffect?: FormSheetBackgroundEffect;
+```
+
+Material the system renders behind the sheet's content.
+
+The material is drawn behind the native container, so an opaque
+`nativeContainerStyle.backgroundColor` covers it.
+
+**Default:** `'automatic'`
+
+**See:** [UIPresentationController.backgroundEffect](https://developer.apple.com/documentation/uikit/uipresentationcontroller/backgroundeffect)
+
+[type:FormSheetBackgroundEffect]: #formsheetbackgroundeffect

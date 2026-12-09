@@ -1,0 +1,328 @@
+<ReferenceHeading source={"src/components/modals/page-sheet/PageSheet.types.ts#L66"}>
+#### PageSheetPropsBase {#pagesheetpropsbase}
+</ReferenceHeading>
+
+<CollapsibleDeclaration>
+
+```ts
+interface PageSheetPropsBase { … }
+```
+
+```ts
+interface PageSheetPropsBase {
+  children?: ReactNode;
+  isOpen: boolean;
+  detents?: PageSheetDetents;
+  prefersGrabberVisible?: boolean;
+  preferredCornerRadius?: PageSheetPreferredCornerRadius;
+  largestUndimmedDetentIndex?: PageSheetLargestUndimmedDetentIndex;
+  initialDetentIndex?: PageSheetInitialDetentIndex;
+  prefersScrollingExpandsWhenScrolledToEdge?: boolean;
+  prefersEdgeAttachedInCompactHeight?: boolean;
+  preventNativeDismiss?: boolean;
+  nativeContainerStyle?: StyleProp<PageSheetNativeContainerStyleProps>;
+  onWillAppear?: NativeEventHandler<EmptyEventPayload>;
+  onDidAppear?: NativeEventHandler<EmptyEventPayload>;
+  onWillDisappear?: NativeEventHandler<EmptyEventPayload>;
+  onDidDisappear?: NativeEventHandler<EmptyEventPayload>;
+  onDismiss?: NativeEventHandler<EmptyEventPayload>;
+  onNativeDismiss?: NativeEventHandler<EmptyEventPayload>;
+  onDetentChanged?: NativeEventHandler<PageSheetDetentChangedEvent>;
+  onNativeDismissPrevented?: NativeEventHandler<EmptyEventPayload>;
+}
+```
+
+</CollapsibleDeclaration>
+
+Cross-platform props for [PageSheet](#page-sheet).
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L72"}>
+##### children {#pagesheetpropsbase-children}
+</ReferenceHeading>
+
+```ts
+children?: ReactNode;
+```
+
+Content of the sheet.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L103"}>
+##### detents {#pagesheetpropsbase-detents}
+</ReferenceHeading>
+
+```ts
+detents?: PageSheetDetents;
+```
+
+Defines the resting positions of the sheet.
+
+An empty array also gives the sheet a single large detent. On Android, at
+most three detents are supported. `'fitToContents'` is supported on
+iOS 16+.
+
+:::note
+
+This is an implementation detail and may change. On iOS 15,
+`'fitToContents'` falls back to a large detent, and only the system's
+medium and large detents are used.
+
+:::
+
+**Default:** The sheet has a single large detent.
+
+**See:** [UISheetPresentationController.detents](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detents)
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L146"}>
+##### initialDetentIndex {#pagesheetpropsbase-initialdetentindex}
+</ReferenceHeading>
+
+```ts
+initialDetentIndex?: PageSheetInitialDetentIndex;
+```
+
+The index of the detent the sheet should snap to when first opened.
+
+This prop only applies when the sheet transitions from closed to open.
+
+**Default:** `0`
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L84"}>
+##### isOpen {#pagesheetpropsbase-isopen}
+</ReferenceHeading>
+
+```ts
+isOpen: boolean;
+```
+
+Determines whether the sheet is currently visible.
+
+Presentation is driven by state transitions: updating this property from
+`false` to `true` triggers the sheet to present, while changing it from
+`true` to `false` triggers a programmatic dismissal.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L135"}>
+##### largestUndimmedDetentIndex {#pagesheetpropsbase-largestundimmeddetentindex}
+</ReferenceHeading>
+
+```ts
+largestUndimmedDetentIndex?: PageSheetLargestUndimmedDetentIndex;
+```
+
+The largest sheet detent for which a view underneath won't be dimmed.
+
+**Default:** `'none'`
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L199"}>
+##### nativeContainerStyle {#pagesheetpropsbase-nativecontainerstyle}
+</ReferenceHeading>
+
+```ts
+nativeContainerStyle?: StyleProp<PageSheetNativeContainerStyleProps>;
+```
+
+Style applied to the native container hosting the sheet content.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L275"}>
+##### onDetentChanged {#pagesheetpropsbase-ondetentchanged}
+</ReferenceHeading>
+
+```ts
+onDetentChanged?: NativeEventHandler<PageSheetDetentChangedEvent>;
+```
+
+Called when the sheet settles at a new detent.
+
+Provides the `index` of the newly selected detent from the `detents`
+array.
+
+:::note
+
+This is an implementation detail and may change. On iOS 15, the sheet
+uses only the system's medium and large detents, and the index refers to
+them: `0` for medium and `1` for large. With fewer than two detents, the
+index is always `0`.
+
+:::
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L219"}>
+##### onDidAppear {#pagesheetpropsbase-ondidappear}
+</ReferenceHeading>
+
+```ts
+onDidAppear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+A callback that gets invoked when the sheet did appear. This is called
+as soon as the transition ends.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L235"}>
+##### onDidDisappear {#pagesheetpropsbase-ondiddisappear}
+</ReferenceHeading>
+
+```ts
+onDidDisappear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+A callback that gets invoked when the sheet did disappear. This is
+called as soon as the transition ends.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L246"}>
+##### onDismiss {#pagesheetpropsbase-ondismiss}
+</ReferenceHeading>
+
+```ts
+onDismiss?: NativeEventHandler<EmptyEventPayload>;
+```
+
+Called when the sheet is dismissed programmatically.
+
+This event is fired when the sheet was dismissed via the `isOpen` prop
+changing to `false`.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L258"}>
+##### onNativeDismiss {#pagesheetpropsbase-onnativedismiss}
+</ReferenceHeading>
+
+```ts
+onNativeDismiss?: NativeEventHandler<EmptyEventPayload>;
+```
+
+Called when the sheet is dismissed natively.
+
+It is highly recommended to use this callback to synchronize your local
+React state to prevent UI mismatches, e.g. by setting `isOpen` back to
+`false`.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L288"}>
+##### onNativeDismissPrevented {#pagesheetpropsbase-onnativedismissprevented}
+</ReferenceHeading>
+
+```ts
+onNativeDismissPrevented?: NativeEventHandler<EmptyEventPayload>;
+```
+
+Called when the user attempts to dismiss the sheet by swiping down or
+tapping the backdrop, but the dismissal is prevented.
+
+This event is only fired if `preventNativeDismiss` is set to `true`. It is
+useful for triggering custom feedback, such as an alert to inform the user
+why the sheet cannot be closed.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L211"}>
+##### onWillAppear {#pagesheetpropsbase-onwillappear}
+</ReferenceHeading>
+
+```ts
+onWillAppear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+A callback that gets invoked when the sheet will appear. This is
+called as soon as the transition begins.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L227"}>
+##### onWillDisappear {#pagesheetpropsbase-onwilldisappear}
+</ReferenceHeading>
+
+```ts
+onWillDisappear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+A callback that gets invoked when the sheet will disappear. This is
+called as soon as the transition begins.
+
+<ReferenceHeading platforms={[{"platform":"android","from":"33"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L127"}>
+##### preferredCornerRadius {#pagesheetpropsbase-preferredcornerradius}
+</ReferenceHeading>
+
+```ts
+preferredCornerRadius?: PageSheetPreferredCornerRadius;
+```
+
+The corner radius that the sheet will attempt to present with.
+
+If set to `'systemDefault'` or a negative number, the system's default
+corner radius is used.
+
+**Default:** `'systemDefault'`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L178"}>
+##### prefersEdgeAttachedInCompactHeight {#pagesheetpropsbase-prefersedgeattachedincompactheight}
+</ReferenceHeading>
+
+```ts
+prefersEdgeAttachedInCompactHeight?: boolean;
+```
+
+Determines whether the sheet stays attached to the bottom edge of the
+screen in a compact-height environment, such as iPhone in landscape.
+
+When `false`, the sheet fills the screen in a compact-height environment.
+When `true`, it stays attached to the bottom edge and is as wide as the
+safe area. It has no effect in a regular-height environment.
+
+**Default:** `false`
+
+**See:** [UISheetPresentationController.prefersEdgeAttachedInCompactHeight](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersedgeattachedincompactheight)
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L115"}>
+##### prefersGrabberVisible {#pagesheetpropsbase-prefersgrabbervisible}
+</ReferenceHeading>
+
+```ts
+prefersGrabberVisible?: boolean;
+```
+
+Determines whether the sheet shows a grabber at the top.
+
+When `true`, a small grabber indicator is shown at the top of the sheet to
+hint that the sheet can be resized.
+
+**Default:** `false`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L163"}>
+##### prefersScrollingExpandsWhenScrolledToEdge {#pagesheetpropsbase-prefersscrollingexpandswhenscrolledtoedge}
+</ReferenceHeading>
+
+```ts
+prefersScrollingExpandsWhenScrolledToEdge?: boolean;
+```
+
+Determines whether scrolling expands the sheet to a larger detent.
+
+When set to `true`, scrolling up within a child scroll view (starting from
+the top edge) will first expand the sheet to a larger detent before
+scrolling the content. When set to `false`, scrolling within the child
+scroll view will scroll the content normally without expanding the sheet.
+Note that manual dragging of the sheet's non-scrollable area will still
+expand the sheet regardless of this setting.
+
+**Default:** `true`
+
+**See:** [UISheetPresentationController.prefersScrollingExpandsWhenScrolledToEdge](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersscrollingexpandswhenscrolledtoedge)
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/page-sheet/PageSheet.types.ts#L192"}>
+##### preventNativeDismiss {#pagesheetpropsbase-preventnativedismiss}
+</ReferenceHeading>
+
+```ts
+preventNativeDismiss?: boolean;
+```
+
+Prevents the user from dismissing the sheet natively by swiping down or
+tapping the backdrop.
+
+When set to `true`, the sheet will resist the swipe-down gesture and
+backdrop tap, remaining on the resting detent. Programmatically dismissing
+the sheet via `isOpen={false}` will still work.
+
+**Default:** `false`
+
+[type:EmptyEventPayload]: ../../../../common-types/index.mdx#emptyeventpayload
+[type:NativeEventHandler]: ../../../../common-types/index.mdx#nativeeventhandler
+[type:PageSheetDetentChangedEvent]: #pagesheetdetentchangedevent
+[type:PageSheetDetents]: #pagesheetdetents
+[type:PageSheetInitialDetentIndex]: #pagesheetinitialdetentindex
+[type:PageSheetLargestUndimmedDetentIndex]: #pagesheetlargestundimmeddetentindex
+[type:PageSheetNativeContainerStyleProps]: #pagesheetnativecontainerstyleprops
+[type:PageSheetPreferredCornerRadius]: #pagesheetpreferredcornerradius
+[type:StyleProp]: https://reactnative.dev/docs/style
