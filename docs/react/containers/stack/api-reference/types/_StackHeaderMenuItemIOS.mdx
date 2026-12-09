@@ -29,7 +29,7 @@ A menu item is a leaf element that the user can interact with.
 Depending on its [itemType](#stackheadermenuitemios-itemtype), the item
 behaves as a one-shot action or a stateful toggle.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/ios/StackHeaderMenu.ios.types.ts#L88"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/ios/StackHeaderMenu.ios.types.ts#L100"}>
 ##### icon {#stackheadermenuitemios-icon}
 </ReferenceHeading>
 
@@ -56,7 +56,7 @@ Used to locate the item inside a menu tree and to identify selected items
 in [onSelectionChange](#stackheadermenuios-onselectionchange)
 callback.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/ios/StackHeaderMenu.ios.types.ts#L78"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/ios/StackHeaderMenu.ios.types.ts#L90"}>
 ##### initialToggleState {#stackheadermenuitemios-initialtogglestate}
 </ReferenceHeading>
 
@@ -70,6 +70,18 @@ Only meaningful when [itemType](#stackheadermenuitemios-itemtype)
 resolves to `'toggle'`. Inside a
 [singleSelection](#stackheadermenuios-singleselection) hierarchy, at
 most one item can set this to `true`.
+
+The initial state does not trigger
+[onSelectionChange](#stackheadermenuios-onselectionchange) at mount
+time.
+
+The selection returns to this value when the menu changes or when the
+header item is removed and added again, which includes moving it between
+`leadingItems` and `trailingItems`. A change of either `menu` or
+`menuRepresentation` of a header item resets both of them. Everything
+else keeps it, e.g. navigating away and back or reordering header items
+within `leadingItems` or `trailingItems`.
+A reset does not trigger `onSelectionChange`.
 
 **Default:** `false`
 
@@ -85,7 +97,7 @@ Determines the behavior of the menu item.
 
 **Default:** `'automatic'`
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"16"}]} source={"src/components/stack/header/ios/StackHeaderMenu.ios.types.ts#L113"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"16"}]} source={"src/components/stack/header/ios/StackHeaderMenu.ios.types.ts#L125"}>
 ##### keepsMenuPresented {#stackheadermenuitemios-keepsmenupresented}
 </ReferenceHeading>
 
@@ -102,7 +114,7 @@ This prop should only be used for items in top-level menus.
 
 **Default:** `false`
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/ios/StackHeaderMenu.ios.types.ts#L100"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/ios/StackHeaderMenu.ios.types.ts#L112"}>
 ##### onPress {#stackheadermenuitemios-onpress}
 </ReferenceHeading>
 
