@@ -1,0 +1,272 @@
+# Keeps `next`'s API reference up to date with the library's `main`, through one pull request from
+# `bot/api-reference` with a commit for each library commit that changes the reference. Every run,
+# whatever started it, moves the commits it already has onto the docs' `main`, or makes them again if
+# they no longer apply, and adds those that are missing. A run that fails leaves the pull request as
+# it is and opens an issue, which the next one that succeeds closes.
+name: api reference
+
+on:
+  # Sent by the library when a change to its sources is merged.
+  repository_dispatch:
+    types: [library-merged]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/api-reference.yml
+      - api-reference.lock.json
+      - docs/**/api-reference/**
+      - package.json
+      - plugins/typedoc-rns/**
+      - scripts/gen-api.mjs
+      - scripts/library.mjs
+      - typedoc.config.mjs
+      - yarn.lock
+  workflow_dispatch:
+
+# One run at a time. A newer run replaces one still waiting, which loses nothing: each starts from
+# the tips of both branches.
+concurrency: api-reference
+
+permissions: {}
+
+# `generate` runs the library's code, and `docs publish` restores from the same cache.
+cache-mode: none
+
+env:
+  LIBRARY: https://github.com/software-mansion/react-native-screens
+  BRANCH: bot/api-reference
+  BOT: screens-docs-bot[bot]
+  # The address GitHub links to the bot's account, with its user ID.
+  BOT_EMAIL: 366025049+screens-docs-bot[bot]@users.noreply.github.com
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  # Runs the library's code (its package manager and dependencies), so it can only read.
+  # `pull-request` takes only patches and two commit SHAs from it, and checks them.
+  generate:
+    if: github.repository == 'software-mansion/react-native-screens-docs'
+    runs-on: ubuntu-latest
+    # The next run waits for this one.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      # The patches go on top of `stack` rebased onto `main`: the bot's branch, or `main` itself.
+      main: ${{ steps.start.outputs.main }}
+      stack: ${{ steps.start.outputs.stack }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          # Every branch, for the bot's.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Move the bot's commits onto main
+        id: start
+        run: |
+          git config user.name "$BOT"
+          git config user.email "$BOT_EMAIL"
+          stack=origin/main
+          # They are made again if someone else committed to the branch, or if they no longer apply.
+          if git rev-parse --verify --quiet "origin/$BRANCH" > /dev/null &&
+            ! git log --format='%ae%n%ce' "origin/main..origin/$BRANCH" | grep -qvxF "$BOT_EMAIL"; then
+            git checkout --quiet --detach "origin/$BRANCH"
+            if git rebase --quiet origin/main; then
+              stack=origin/$BRANCH
+            else
+              git rebase --abort
+              git checkout --quiet --detach origin/main
+            fi
+          fi
+          echo "main=$(git rev-parse origin/main)" >> "$GITHUB_OUTPUT"
+          echo "stack=$(git rev-parse "$stack")" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Generate the API reference
+        run: |
+          mkdir "$RUNNER_TEMP/patches"
+          git clone --quiet --bare --filter=blob:none "$LIBRARY" "$RUNNER_TEMP/library"
+          previous=$(jq -r .commit api-reference.lock.json)
+          # The paths are `INPUTS` of scripts/library.mjs.
+          commits=$(git -C "$RUNNER_TEMP/library" log --first-parent --reverse --format=%H "$previous..main" -- \
+            src tsdoc.json tsconfig.json package.json yarn.lock)
+          count=0
+          # `previous` again, for what a change to the generator does on its own.
+          for commit in $previous $commits; do
+            if yarn gen:api --ref "$commit"; then
+              failed=
+              count=$((count + 1))
+              before=$(git write-tree)
+              git add --all
+              git diff --cached --binary "$before" > "$RUNNER_TEMP/patches/$(printf %04d $count).patch"
+            else
+              # The next commit that generates has its changes too.
+              failed=$commit
+            fi
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::gen:api failed for the newest library commit, $LIBRARY/commit/$failed"
+            exit 1
+          fi
+
+      - name: Upload the patches
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-reference
+          path: ${{ runner.temp }}/patches
+          retention-days: 1
+
+  pull-request:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: screens-docs-bot
+    steps:
+      - name: Get the bot's token
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SCREENS_DOCS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.SCREENS_DOCS_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          # Every branch, for the bot's.
+          fetch-depth: 0
+          token: ${{ steps.bot.outputs.token }}
+
+      - name: Download the patches
+        uses: actions/download-artifact@v4
+        with:
+          name: api-reference
+          path: ${{ runner.temp }}/patches
+
+      - name: Update the pull request
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          MAIN: ${{ needs.generate.outputs.main }}
+          STACK: ${{ needs.generate.outputs.stack }}
+        run: |
+          pulls="repos/$GITHUB_REPOSITORY/pulls"
+          pr=$(gh api --method GET "$pulls" -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" -f base=main --jq '.[0].number // empty')
+          if [ -n "$pr" ] && git log --format='%ae%n%ce' "origin/main..origin/$BRANCH" | grep -qvxF "$BOT_EMAIL"; then
+            echo "::warning::#$pr has commits that are not the bot's, so it is left as it is."
+            exit 0
+          fi
+          git merge-base --is-ancestor "$MAIN" origin/main
+          if [ "$STACK" != "$MAIN" ] && [ "$STACK" != "$(git rev-parse --verify --quiet "origin/$BRANCH")" ]; then
+            echo "::notice::The bot's branch is gone or changed since this run started; the next run starts from what is there then."
+            exit 0
+          fi
+
+          git config user.name "$BOT"
+          git config user.email "$BOT_EMAIL"
+          # As in `generate`, so that its patches apply.
+          git checkout --quiet --detach "$STACK"
+          git rebase --quiet "$MAIN"
+          for patch in "$RUNNER_TEMP"/patches/*.patch; do
+            # Only the index: nothing from the patch is written to disk.
+            git apply --cached --allow-empty "$patch"
+            # A change to the lock file alone waits for the next commit.
+            if git diff --cached --quiet -- ':!api-reference.lock.json'; then
+              continue
+            fi
+            previous=$(git show HEAD:api-reference.lock.json | jq -r .commit)
+            commit=$(git show :api-reference.lock.json | jq -r .commit)
+            if ! [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::api-reference.lock.json has no library commit."
+              exit 1
+            fi
+            if [ "$commit" = "$previous" ]; then
+              subject="chore(docs): regenerate the API reference with the changed generator"
+            else
+              # `#1` would link to the docs' own pull request, and `@name` would notify.
+              subject=$(gh api "repos/software-mansion/react-native-screens/commits/$commit" --jq '.commit.message | split("\n")[0]')
+              subject=$(sed -E 's/ \(#[0-9]+\)$//; s/\B@+|#//g' <<< "$subject")
+            fi
+            git commit --quiet -m "$subject" -m "$LIBRARY/commit/$commit"
+          done
+
+          if git diff --quiet origin/main...HEAD -- ':!api-reference.lock.json'; then
+            if [ -n "$pr" ]; then
+              gh pr close "$pr" --delete-branch \
+                --comment "The reference on main is up to date with the library's main."
+            fi
+            exit 0
+          fi
+
+          # Every commit: only plain files (no symlinks or executables) of the reference, and the lock file.
+          if git log --no-renames --raw --format= origin/main..HEAD |
+            grep -vP '^:\d+ (100644|000000) \w+ \w+ [AMD]\t(docs/.+/api-reference/.+\.mdx|api-reference\.lock\.json)$'; then
+            echo "::error::The commits change more than the API reference's files; see the lines above."
+            exit 1
+          fi
+
+          commit=$(git show HEAD:api-reference.lock.json | jq -r .commit)
+          title="chore(docs): regenerate the API reference from react-native-screens@${commit:0:12}"
+          # `grep` drops the empty line after each `%b`.
+          body="Regenerates the API reference from the library's main, with a commit for each change:
+
+          $(git log --reverse --format='- %s: %b' origin/main..HEAD | grep .)
+
+          Prepared by $RUN_URL. Later runs update this pull request until someone else commits to its branch."
+
+          # Refused if the branch moved or appeared since the checkout.
+          expected=$(git rev-parse --verify --quiet "origin/$BRANCH" || true)
+          git push --force-with-lease="$BRANCH:$expected" origin "HEAD:refs/heads/$BRANCH"
+          if [ -n "$pr" ]; then
+            gh api --method PATCH "$pulls/$pr" -f title="$title" -f body="$body" --jq .html_url
+          else
+            gh api "$pulls" -f title="$title" -f body="$body" -f head="$BRANCH" -f base=main --jq .html_url
+          fi
+
+  report:
+    needs: [generate, pull-request]
+    if: ${{ !cancelled() && needs.generate.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: screens-docs-bot
+    steps:
+      - name: Get the bot's token
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SCREENS_DOCS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.SCREENS_DOCS_BOT_PRIVATE_KEY }}
+          permission-issues: write
+
+      - name: Open or close the issue
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.pull-request.result }}
+          # Who merged the library's pull request, or the docs' one, or ran the workflow by hand.
+          STARTED_BY: ${{ github.event.client_payload.merged_by || github.actor }}
+        run: |
+          # The bot opens no other issues. The API lists pull requests as issues too.
+          issue=$(gh api --method GET "repos/$GITHUB_REPOSITORY/issues" -f creator="$BOT" --jq 'map(select(.pull_request | not)) | .[0].number // empty')
+          if [ "$RESULT" = success ]; then
+            if [ -n "$issue" ]; then
+              gh issue close "$issue" --comment "Fixed by $RUN_URL"
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "Failed again: $RUN_URL (started by @$STARTED_BY)"
+          else
+            gh issue create --title "The API reference could not be regenerated" --body "@$STARTED_BY, a run you started, by a merge or by hand, failed: $RUN_URL
+
+          The API reference may be behind the library's main until a run succeeds; that run also closes this issue. Merging a fix to the docs' generator or to the library starts a new run. After a temporary failure, run the workflow by hand on main."
+          fi
