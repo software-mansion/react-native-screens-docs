@@ -112,7 +112,7 @@ The largest sheet detent for which a view underneath won't be dimmed.
 
 **Default:** `'none'`
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L199"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L201"}>
 ##### nativeContainerStyle {#formsheetpropsbase-nativecontainerstyle}
 </ReferenceHeading>
 
@@ -122,7 +122,7 @@ nativeContainerStyle?: StyleProp<FormSheetNativeContainerStyleProps>;
 
 Style applied to the native container hosting the sheet content.
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L275"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L277"}>
 ##### onDetentChanged {#formsheetpropsbase-ondetentchanged}
 </ReferenceHeading>
 
@@ -144,7 +144,7 @@ index is always `0`.
 
 :::
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L219"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L221"}>
 ##### onDidAppear {#formsheetpropsbase-ondidappear}
 </ReferenceHeading>
 
@@ -155,7 +155,7 @@ onDidAppear?: NativeEventHandler<EmptyEventPayload>;
 A callback that gets invoked when the sheet did appear. This is called
 as soon as the transition ends.
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L235"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L237"}>
 ##### onDidDisappear {#formsheetpropsbase-ondiddisappear}
 </ReferenceHeading>
 
@@ -166,7 +166,7 @@ onDidDisappear?: NativeEventHandler<EmptyEventPayload>;
 A callback that gets invoked when the sheet did disappear. This is
 called as soon as the transition ends.
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L246"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L248"}>
 ##### onDismiss {#formsheetpropsbase-ondismiss}
 </ReferenceHeading>
 
@@ -179,7 +179,7 @@ Called when the sheet is dismissed programmatically.
 This event is fired when the sheet was dismissed via the `isOpen` prop
 changing to `false`.
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L258"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L260"}>
 ##### onNativeDismiss {#formsheetpropsbase-onnativedismiss}
 </ReferenceHeading>
 
@@ -193,7 +193,7 @@ It is highly recommended to use this callback to synchronize your local
 React state to prevent UI mismatches, e.g. by setting `isOpen` back to
 `false`.
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L288"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L290"}>
 ##### onNativeDismissPrevented {#formsheetpropsbase-onnativedismissprevented}
 </ReferenceHeading>
 
@@ -208,7 +208,7 @@ This event is only fired if `preventNativeDismiss` is set to `true`. It is
 useful for triggering custom feedback, such as an alert to inform the user
 why the sheet cannot be closed.
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L211"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L213"}>
 ##### onWillAppear {#formsheetpropsbase-onwillappear}
 </ReferenceHeading>
 
@@ -219,7 +219,7 @@ onWillAppear?: NativeEventHandler<EmptyEventPayload>;
 A callback that gets invoked when the FormSheet will appear. This is
 called as soon as the transition begins.
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L227"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"},{"platform":"tvos","from":"26"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L229"}>
 ##### onWillDisappear {#formsheetpropsbase-onwilldisappear}
 </ReferenceHeading>
 
@@ -245,7 +245,7 @@ corner radius is used.
 
 **Default:** `'systemDefault'`
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L178"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L180"}>
 ##### prefersEdgeAttachedInCompactHeight {#formsheetpropsbase-prefersedgeattachedincompactheight}
 </ReferenceHeading>
 
@@ -258,7 +258,9 @@ screen in a compact-height environment, such as iPhone in landscape.
 
 When `false`, the sheet fills the screen in a compact-height environment.
 When `true`, it stays attached to the bottom edge and is as wide as the
-safe area. It has no effect in a regular-height environment.
+safe area, unless
+[ios.widthFollowsPreferredContentSizeWhenEdgeAttached](#form-sheet-ios-widthfollowspreferredcontentsizewhenedgeattached)
+is set. It has no effect in a regular-height environment.
 
 **Default:** `false`
 
@@ -300,7 +302,7 @@ expand the sheet regardless of this setting.
 
 **See:** [UISheetPresentationController.prefersScrollingExpandsWhenScrolledToEdge](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersscrollingexpandswhenscrolledtoedge)
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L192"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.types.ts#L194"}>
 ##### preventNativeDismiss {#formsheetpropsbase-preventnativedismiss}
 </ReferenceHeading>
 
