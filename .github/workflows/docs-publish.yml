@@ -26,12 +26,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  docs-publish:
+  # Runs the docs' code and its dependencies, a pull request's included, so it can only read.
+  build:
     # Forks have no version branches to publish.
     if: github.event_name == 'pull_request' || github.repository == 'software-mansion/react-native-screens-docs'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -41,7 +42,6 @@ jobs:
           ref: ${{ github.event_name != 'pull_request' && 'main' || '' }}
           # Every branch, for the versions' content.
           fetch-depth: 0
-          # The deploy step has its own token; the pull request's code never gets one.
           persist-credentials: false
 
       # A pull request to a version branch changes that version's content, which `main`'s code
@@ -107,8 +107,34 @@ jobs:
           diff -rq --exclude=.git --exclude=.nojekyll --exclude=assets ../gh-pages build |
             grep '^Only in' | sed 's|\.\./gh-pages|gh-pages|' || true
 
+      - name: Upload the site
+        if: github.event_name != 'pull_request' && !inputs.dry_run
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: build
+          # `.nojekyll` is a hidden file.
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && !inputs.dry_run
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # The deploy action needs a checkout to push from.
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Download the site
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: build
+
       - name: Deploy to GitHub Pages
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: build
