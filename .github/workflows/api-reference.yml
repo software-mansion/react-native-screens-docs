@@ -55,6 +55,8 @@ jobs:
       # The patches go on top of `stack` rebased onto `main`: the bot's branch, or `main` itself.
       main: ${{ steps.start.outputs.main }}
       stack: ${{ steps.start.outputs.stack }}
+      # The library commit `gen:api` failed for, when that is what failed.
+      failed_commit: ${{ steps.generate.outputs.failed_commit }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -93,6 +95,7 @@ jobs:
         run: yarn install --frozen-lockfile
 
       - name: Generate the API reference
+        id: generate
         run: |
           mkdir "$RUNNER_TEMP/patches"
           git clone --quiet --bare --filter=blob:none "$LIBRARY" "$RUNNER_TEMP/library"
@@ -115,6 +118,7 @@ jobs:
             fi
           done
           if [ -n "$failed" ]; then
+            echo "failed_commit=$failed" >> "$GITHUB_OUTPUT"
             echo "::error::gen:api failed for the newest library commit, $LIBRARY/commit/$failed"
             exit 1
           fi
@@ -272,9 +276,27 @@ jobs:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
           GH_REPO: ${{ github.repository }}
           RESULT: ${{ needs.pull-request.result }}
-          # Who merged the library's pull request, or the docs' one, or ran the workflow by hand.
-          STARTED_BY: ${{ github.event.client_payload.merged_by || github.actor }}
+          FAILED_COMMIT: ${{ needs.generate.outputs.failed_commit }}
+          # Who merged the library's pull request, sent with the library's event.
+          EVENT_MERGED_BY: ${{ github.event.client_payload.merged_by }}
+          # Who merged the docs' pull request or ran the workflow by hand.
+          STARTED_BY: ${{ github.event_name != 'repository_dispatch' && github.actor || '' }}
         run: |
+          # Who merged the library commit that did not generate; without one, who the library's event
+          # names. A lookup that fails only leaves a name out.
+          merged_by=
+          if [[ $FAILED_COMMIT =~ ^[0-9a-f]{40}$ ]]; then
+            cause=" gen:api failed for $LIBRARY/commit/$FAILED_COMMIT."
+            library=repos/software-mansion/react-native-screens
+            library_pr=$(gh api "$library/commits/$FAILED_COMMIT/pulls" \
+              --jq "map(select(.merge_commit_sha == \"$FAILED_COMMIT\")) | .[0].number // empty" || true)
+            merged_by=${library_pr:+$(gh api "$library/pulls/$library_pr" --jq '.merged_by | select(.type == "User") | .login' || true)}
+          fi
+          if [ -z "$merged_by" ] && [[ $EVENT_MERGED_BY =~ ^[A-Za-z0-9-]+$ ]]; then
+            merged_by=$EVENT_MERGED_BY
+          fi
+          people=$(printf '%s\n' ${merged_by:+@$merged_by} ${STARTED_BY:+@$STARTED_BY} | sort -u | xargs)
+
           # The bot opens no other issues. The API lists pull requests as issues too.
           issue=$(gh api --method GET "repos/$GITHUB_REPOSITORY/issues" -f creator="$BOT" --jq 'map(select(.pull_request | not)) | .[0].number // empty')
           if [ "$RESULT" = success ]; then
@@ -282,9 +304,9 @@ jobs:
               gh issue close "$issue" --comment "Fixed by $RUN_URL"
             fi
           elif [ -n "$issue" ]; then
-            gh issue comment "$issue" --body "Failed again: $RUN_URL (started by @$STARTED_BY)"
+            gh issue comment "$issue" --body "Failed again: $RUN_URL.${cause:-}${people:+ cc $people}"
           else
-            gh issue create --title "The API reference could not be regenerated" --body "@$STARTED_BY, a run you started, by a merge or by hand, failed: $RUN_URL
+            gh issue create --title "The API reference could not be regenerated" --body "A run failed: $RUN_URL.${cause:-}${people:+ cc $people}
 
           The API reference may be behind the library's main until a run succeeds; that run also closes this issue. Merging a fix to the docs' generator or to the library starts a new run. After a temporary failure, run the workflow by hand on main."
           fi
