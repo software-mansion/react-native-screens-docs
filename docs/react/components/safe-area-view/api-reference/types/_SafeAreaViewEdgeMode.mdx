@@ -1,0 +1,15 @@
+<ReferenceHeading source={"src/components/safe-area/SafeAreaView.types.ts#L20"}>
+#### SafeAreaViewEdgeMode {#safeareaviewedgemode}
+</ReferenceHeading>
+
+```ts
+type SafeAreaViewEdgeMode = "off" | "additive" | "maximum";
+```
+
+How a [SafeAreaView](#safe-area-view) combines the inset of an edge with the view's own
+padding or margin on that edge.
+
+The following values are supported:
+- `'off'` — the edge is not inset.
+- `'additive'` — the inset is added to the own value.
+- `'maximum'` — the larger of the inset and the own value is used.
