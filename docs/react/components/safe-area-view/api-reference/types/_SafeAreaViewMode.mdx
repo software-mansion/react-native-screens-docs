@@ -1,0 +1,15 @@
+<ReferenceHeading source={"src/components/safe-area/SafeAreaView.types.ts#L32"}>
+#### SafeAreaViewMode {#safeareaviewmode}
+</ReferenceHeading>
+
+```ts
+type SafeAreaViewMode = "padding" | "margin";
+```
+
+How a [SafeAreaView](#safe-area-view) applies the insets.
+
+The following values are supported:
+- `'padding'` — the insets are added to the view's own padding, so the view
+  keeps its frame and paints its background under the bars.
+- `'margin'` — the insets are added to the view's own margin, so the view
+  is displaced and shrinks instead.
