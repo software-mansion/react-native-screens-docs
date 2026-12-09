@@ -19,6 +19,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -105,26 +106,74 @@ if (missing.length > 0) {
 }
 
 // A component family the library exports but FEATURES does not name would be left out of the
-// reference without a word. FEATURES is keyed by the family's path relative to `src`.
+// reference without a word, also when it is exported through another file. FEATURES is keyed by
+// the family's path relative to `src`; what is exported from inside a family's folder, not through
+// its barrel, is not documented either.
 const src = resolve(LIB_REPO, 'src');
-const unmapped = PUBLIC_BARRELS.flatMap(barrel => {
-  const file = join(LIB_REPO, barrel);
+const families = Object.keys(FEATURES);
+
+/** The file a path in `export … from` names: the path itself, with `.ts` or `.tsx`, or its `index`. */
+function sourceFile(path) {
+  return ['', '.ts', '.tsx', '/index.ts', '/index.tsx']
+    .map(ending => `${path.replace(/\.[jt]sx?$/, '')}${ending}`)
+    .find(file => existsSync(file) && statSync(file).isFile());
+}
+
+/**
+ * What the reference would leave out of what `file` re-exports, each with how to fix it, following
+ * the files it re-exports. A file in `checked` is not read again.
+ */
+function leftOutExports(file, checked) {
+  if (checked.has(file)) return [];
+  checked.add(file);
+  const exporter = relative(LIB_REPO, file);
+  const leftOut = [];
+  for (const [, source] of readFileSync(file, 'utf8').matchAll(EXPORT_FROM)) {
+    if (!source.startsWith('.')) continue;
+    const target = resolve(dirname(file), source);
+    const module = relative(src, target).replace(
+      /\/index(\.[jt]sx?)?$|\.[jt]sx?$/,
+      '',
+    );
+    if (module in FEATURES) continue;
+    const family = families.find(key => module.startsWith(`${key}/`));
+    if (family) {
+      leftOut.push(
+        `src/${module} (exported by ${exporter}): export it through src/${family} instead`,
+      );
+    } else if (
+      module.startsWith('components/') &&
+      !families.some(key => key.startsWith(`${module}/`))
+    ) {
+      leftOut.push(
+        `src/${module} (exported by ${exporter}): add it to FEATURES in plugins/typedoc-rns/feature-map.mts`,
+      );
+    } else {
+      // A file that only gathers exports, such as `src/legacy` or a folder of families.
+      const next = sourceFile(target);
+      if (next) {
+        leftOut.push(...leftOutExports(next, checked));
+      } else {
+        leftOut.push(
+          `${source} (exported by ${exporter}): no file found to check what it exports`,
+        );
+      }
+    }
+  }
+  return leftOut;
+}
+
+const checked = new Set();
+const leftOut = PUBLIC_BARRELS.flatMap(barrel => {
+  const file = resolve(LIB_REPO, barrel);
   if (!existsSync(file)) {
     exit(`The library's public barrel ${barrel} was not found.`);
   }
-  return [...readFileSync(file, 'utf8').matchAll(EXPORT_FROM)]
-    .map(([, source]) =>
-      relative(src, resolve(dirname(file), source)).replace(
-        /\/index(\.[jt]sx?)?$|\.[jt]sx?$/,
-        '',
-      ),
-    )
-    .filter(module => module.startsWith('components/') && !(module in FEATURES))
-    .map(module => `src/${module} (exported by ${barrel})`);
+  return leftOutExports(file, checked);
 });
-if (unmapped.length > 0) {
+if (leftOut.length > 0) {
   exit(
-    `Component families the library exports are missing from FEATURES in plugins/typedoc-rns/feature-map.mts; add each one there:\n  ${unmapped.join('\n  ')}`,
+    `The API reference would leave out these exports of the library:\n  ${leftOut.join('\n  ')}`,
   );
 }
 
