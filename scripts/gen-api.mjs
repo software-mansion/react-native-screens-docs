@@ -19,9 +19,10 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
@@ -37,6 +38,16 @@ import {
 
 const DOCS = 'docs';
 const LOCK_FILE = 'api-reference.lock.json';
+/**
+ * The library's public barrels: what `react-native-screens` and
+ * `react-native-screens/experimental` export.
+ */
+const PUBLIC_BARRELS = ['src/index.tsx', 'src/experimental/index.ts'];
+/**
+ * An `export … from '…'` statement that exports values, not only types: a component family
+ * always exports its components. Its group is the module it re-exports.
+ */
+const EXPORT_FROM = /^export\b(?!\s+type\b)[^;]*?\bfrom\s+['"]([^'"]+)['"]/gm;
 
 /** Prints `message` and ends the run with status 1. */
 function exit(message) {
@@ -92,6 +103,78 @@ if (ref === undefined) {
 const missing = entryPoints.filter(entryPoint => !existsSync(entryPoint));
 if (missing.length > 0) {
   exit(`Entry points not found:\n  ${missing.join('\n  ')}`);
+}
+
+// A component family the library exports but FEATURES does not name would be left out of the
+// reference without a word, also when it is exported through another file. FEATURES is keyed by
+// the family's path relative to `src`; what is exported from inside a family's folder, not through
+// its barrel, is not documented either.
+const src = resolve(LIB_REPO, 'src');
+const families = Object.keys(FEATURES);
+
+/** The file a path in `export … from` names: the path itself, with `.ts` or `.tsx`, or its `index`. */
+function sourceFile(path) {
+  return ['', '.ts', '.tsx', '/index.ts', '/index.tsx']
+    .map(ending => `${path.replace(/\.[jt]sx?$/, '')}${ending}`)
+    .find(file => existsSync(file) && statSync(file).isFile());
+}
+
+/**
+ * What the reference would leave out of what `file` re-exports, each with how to fix it, following
+ * the files it re-exports. A file in `checked` is not read again.
+ */
+function leftOutExports(file, checked) {
+  if (checked.has(file)) return [];
+  checked.add(file);
+  const exporter = relative(LIB_REPO, file);
+  const leftOut = [];
+  for (const [, source] of readFileSync(file, 'utf8').matchAll(EXPORT_FROM)) {
+    if (!source.startsWith('.')) continue;
+    const target = resolve(dirname(file), source);
+    const module = relative(src, target).replace(
+      /\/index(\.[jt]sx?)?$|\.[jt]sx?$/,
+      '',
+    );
+    if (module in FEATURES) continue;
+    const family = families.find(key => module.startsWith(`${key}/`));
+    if (family) {
+      leftOut.push(
+        `src/${module} (exported by ${exporter}): export it through src/${family} instead`,
+      );
+    } else if (
+      module.startsWith('components/') &&
+      !families.some(key => key.startsWith(`${module}/`))
+    ) {
+      leftOut.push(
+        `src/${module} (exported by ${exporter}): add it to FEATURES in plugins/typedoc-rns/feature-map.mts`,
+      );
+    } else {
+      // A file that only gathers exports, such as `src/legacy` or a folder of families.
+      const next = sourceFile(target);
+      if (next) {
+        leftOut.push(...leftOutExports(next, checked));
+      } else {
+        leftOut.push(
+          `${source} (exported by ${exporter}): no file found to check what it exports`,
+        );
+      }
+    }
+  }
+  return leftOut;
+}
+
+const checked = new Set();
+const leftOut = PUBLIC_BARRELS.flatMap(barrel => {
+  const file = resolve(LIB_REPO, barrel);
+  if (!existsSync(file)) {
+    exit(`The library's public barrel ${barrel} was not found.`);
+  }
+  return leftOutExports(file, checked);
+});
+if (leftOut.length > 0) {
+  exit(
+    `The API reference would leave out these exports of the library:\n  ${leftOut.join('\n  ')}`,
+  );
 }
 
 // TypeDoc writes into a staging folder, and its families replace those in `docs` only after
