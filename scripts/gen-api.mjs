@@ -21,7 +21,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
@@ -37,6 +37,16 @@ import {
 
 const DOCS = 'docs';
 const LOCK_FILE = 'api-reference.lock.json';
+/**
+ * The library's public barrels: what `react-native-screens` and
+ * `react-native-screens/experimental` export.
+ */
+const PUBLIC_BARRELS = ['src/index.tsx', 'src/experimental/index.ts'];
+/**
+ * An `export … from '…'` statement that exports values, not only types: a component family
+ * always exports its components. Its group is the module it re-exports.
+ */
+const EXPORT_FROM = /^export\b(?!\s+type\b)[^;]*?\bfrom\s+['"]([^'"]+)['"]/gm;
 
 /** Prints `message` and ends the run with status 1. */
 function exit(message) {
@@ -92,6 +102,30 @@ if (ref === undefined) {
 const missing = entryPoints.filter(entryPoint => !existsSync(entryPoint));
 if (missing.length > 0) {
   exit(`Entry points not found:\n  ${missing.join('\n  ')}`);
+}
+
+// A component family the library exports but FEATURES does not name would be left out of the
+// reference without a word. FEATURES is keyed by the family's path relative to `src`.
+const src = resolve(LIB_REPO, 'src');
+const unmapped = PUBLIC_BARRELS.flatMap(barrel => {
+  const file = join(LIB_REPO, barrel);
+  if (!existsSync(file)) {
+    exit(`The library's public barrel ${barrel} was not found.`);
+  }
+  return [...readFileSync(file, 'utf8').matchAll(EXPORT_FROM)]
+    .map(([, source]) =>
+      relative(src, resolve(dirname(file), source)).replace(
+        /\/index(\.[jt]sx?)?$|\.[jt]sx?$/,
+        '',
+      ),
+    )
+    .filter(module => module.startsWith('components/') && !(module in FEATURES))
+    .map(module => `src/${module} (exported by ${barrel})`);
+});
+if (unmapped.length > 0) {
+  exit(
+    `Component families the library exports are missing from FEATURES in plugins/typedoc-rns/feature-map.mts; add each one there:\n  ${unmapped.join('\n  ')}`,
+  );
 }
 
 // TypeDoc writes into a staging folder, and its families replace those in `docs` only after

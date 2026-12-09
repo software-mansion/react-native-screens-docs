@@ -55,8 +55,10 @@ jobs:
       # The patches go on top of `stack` rebased onto `main`: the bot's branch, or `main` itself.
       main: ${{ steps.start.outputs.main }}
       stack: ${{ steps.start.outputs.stack }}
-      # The library commit `gen:api` failed for, when that is what failed.
-      failed_commit: ${{ steps.generate.outputs.failed_commit }}
+      # When `gen:api` is what failed: the library commit it fails since, and the library commits it
+      # leaves unpublished.
+      failed_since: ${{ steps.generate.outputs.failed_since }}
+      unpublished: ${{ steps.generate.outputs.unpublished }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -107,19 +109,25 @@ jobs:
           # `previous` again, for what a change to the generator does on its own.
           for commit in $previous $commits; do
             if yarn gen:api --ref "$commit"; then
-              failed=
+              failing=
               count=$((count + 1))
               before=$(git write-tree)
               git add --all
               git diff --cached --binary "$before" > "$RUNNER_TEMP/patches/$(printf %04d $count).patch"
             else
-              # The next commit that generates has its changes too.
-              failed=$commit
+              # The next commit that generates has its changes too; `failing` keeps those that do not.
+              failing+=" $commit"
             fi
           done
-          if [ -n "$failed" ]; then
-            echo "failed_commit=$failed" >> "$GITHUB_OUTPUT"
-            echo "::error::gen:api failed for the newest library commit, $LIBRARY/commit/$failed"
+          if [ -n "$failing" ]; then
+            set -- $failing
+            echo "failed_since=$1" >> "$GITHUB_OUTPUT"
+            echo "::error::gen:api fails since $LIBRARY/commit/$1."
+            # The commit the reference was generated from is published already.
+            if [ "$1" = "$previous" ]; then
+              shift
+            fi
+            echo "unpublished=$*" >> "$GITHUB_OUTPUT"
             exit 1
           fi
 
@@ -276,26 +284,56 @@ jobs:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
           GH_REPO: ${{ github.repository }}
           RESULT: ${{ needs.pull-request.result }}
-          FAILED_COMMIT: ${{ needs.generate.outputs.failed_commit }}
-          # Who merged the library's pull request, sent with the library's event.
+          FAILED_SINCE: ${{ needs.generate.outputs.failed_since }}
+          UNPUBLISHED: ${{ needs.generate.outputs.unpublished }}
+          # Who merged the library's pull request, sent with the library's event, so who started it.
           EVENT_MERGED_BY: ${{ github.event.client_payload.merged_by }}
           # Who merged the docs' pull request or ran the workflow by hand.
           STARTED_BY: ${{ github.event_name != 'repository_dispatch' && github.actor || '' }}
         run: |
-          # Who merged the library commit that did not generate; without one, who the library's event
-          # names. A lookup that fails only leaves a name out.
-          merged_by=
-          if [[ $FAILED_COMMIT =~ ^[0-9a-f]{40}$ ]]; then
-            cause=" gen:api failed for $LIBRARY/commit/$FAILED_COMMIT."
-            library=repos/software-mansion/react-native-screens
-            library_pr=$(gh api "$library/commits/$FAILED_COMMIT/pulls" \
-              --jq "map(select(.merge_commit_sha == \"$FAILED_COMMIT\")) | .[0].number // empty" || true)
-            merged_by=${library_pr:+$(gh api "$library/pulls/$library_pr" --jq '.merged_by | select(.type == "User") | .login' || true)}
+          library=repos/software-mansion/react-native-screens
+          # Who merged the library pull request a commit comes from; no one for a commit pushed
+          # directly, a bot, or a lookup that fails (on an error `gh` prints the error, not the value).
+          merged_by() {
+            local library_pr login
+            library_pr=$(gh api "$library/commits/$1/pulls" \
+              --jq "map(select(.merge_commit_sha == \"$1\")) | .[0].number // empty" 2> /dev/null) || return 0
+            [[ $library_pr =~ ^[0-9]+$ ]] || return 0
+            login=$(gh api "$library/pulls/$library_pr" \
+              --jq '.merged_by | select(.type == "User") | .login' 2> /dev/null) || return 0
+            if [[ $login =~ ^[A-Za-z0-9-]+$ ]]; then
+              echo "$login"
+            fi
+          }
+
+          # `generate` runs the library's code, so only commit SHAs are taken from it. It lists the
+          # commit `gen:api` fails since first, unless the reference on main was generated from it.
+          [[ $FAILED_SINCE =~ ^[0-9a-f]{40}$ ]] || FAILED_SINCE=
+          set -- $UNPUBLISHED
+          details=
+          since_by=
+          if [ -n "$FAILED_SINCE" ] && [ "$FAILED_SINCE" = "${1:-}" ]; then
+            since_by=$(merged_by "$1")
+            shift
+            details+=" gen:api fails since $LIBRARY/commit/$FAILED_SINCE${since_by:+, merged by @$since_by}."
+          elif [ -n "$FAILED_SINCE" ]; then
+            details+=" gen:api fails already at $LIBRARY/commit/$FAILED_SINCE, which the reference on main was generated from."
           fi
-          if [ -z "$merged_by" ] && [[ $EVENT_MERGED_BY =~ ^[A-Za-z0-9-]+$ ]]; then
-            merged_by=$EVENT_MERGED_BY
+          # Everyone else whose library change is not published because `gen:api` fails.
+          others=
+          for commit in "$@"; do
+            if [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
+              others+=" $(merged_by "$commit")"
+            fi
+          done
+          others=$(for login in $others; do [ "$login" = "$since_by" ] || echo "@$login"; done | sort -u | xargs)
+          if [ -n "$others" ]; then
+            details+=" Not published until this is fixed: changes merged by $others."
           fi
-          people=$(printf '%s\n' ${merged_by:+@$merged_by} ${STARTED_BY:+@$STARTED_BY} | sort -u | xargs)
+          started_by=${STARTED_BY:-$EVENT_MERGED_BY}
+          if [[ $started_by =~ ^[A-Za-z0-9-]+$ ]] && [[ " @$since_by $others " != *" @$started_by "* ]]; then
+            details+=" Started by @$started_by."
+          fi
 
           # The bot opens no other issues. The API lists pull requests as issues too.
           issue=$(gh api --method GET "repos/$GITHUB_REPOSITORY/issues" -f creator="$BOT" --jq 'map(select(.pull_request | not)) | .[0].number // empty')
@@ -304,9 +342,9 @@ jobs:
               gh issue close "$issue" --comment "Fixed by $RUN_URL"
             fi
           elif [ -n "$issue" ]; then
-            gh issue comment "$issue" --body "Failed again: $RUN_URL.${cause:-}${people:+ cc $people}"
+            gh issue comment "$issue" --body "Failed again: $RUN_URL.$details"
           else
-            gh issue create --title "The API reference could not be regenerated" --body "A run failed: $RUN_URL.${cause:-}${people:+ cc $people}
+            gh issue create --title "The API reference could not be regenerated" --body "A run failed: $RUN_URL.$details
 
           The API reference may be behind the library's main until a run succeeds; that run also closes this issue. Merging a fix to the docs' generator or to the library starts a new run. After a temporary failure, run the workflow by hand on main."
           fi
