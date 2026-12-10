@@ -5,7 +5,9 @@
 # generate opens an issue, or adds to the open one, naming whoever merged it; the next commit that
 # generates carries its change and closes the issue. A pull request that does not build stays open
 # and the commits after it wait: api-reference-build.yml says so in the issue, and the runs after it
-# add the commits that wait. The constants and functions are in .github/scripts/api-reference.sh.
+# add the commits that wait. One for which auto-merge cannot be turned on is merged by the bot; one
+# it cannot merge either is closed, the issue says so, and the next run opens a new one. The constants and functions are in
+# .github/scripts/api-reference.sh.
 name: api reference
 
 on:
@@ -174,10 +176,11 @@ jobs:
     timeout-minutes: 10
     environment: screens-docs-bot
     outputs:
-      # The pull request opened or updated, or the one left as it was because it already brings
-      # this in.
+      # The pull request opened or updated; the one left as it was because it already brings this
+      # in; and the one closed because it could not be merged.
       number: ${{ steps.update.outputs.number }}
       waiting: ${{ steps.update.outputs.waiting }}
+      closed: ${{ steps.update.outputs.closed }}
     steps:
       - name: Get the bot's token
         id: bot
@@ -271,7 +274,8 @@ jobs:
               for commit in $CARRIED; do
                 carried=$(entry_of "$commit")
                 named+=$'\n'"$carried"
-                body+=$'\n'"- ${carried:-$LIBRARY/commit/$commit}"
+                link=${carried%% @*}
+                body+=$'\n'"- ${link:-$LIBRARY/commit/$commit}"
               done
             fi
           fi
@@ -281,11 +285,7 @@ jobs:
           if [ -n "$pages" ]; then
             # Whoever merged the changes it brings in, each once.
             mentions=$(grep -oE '@[A-Za-z0-9-]+$' <<< "$named" | awk '!seen[$0]++' | xargs)
-            if [ -n "$mentions" ]; then
-              body+=$'\n\n'"$mentions, the API reference changes on these pages a few minutes after this pull request merges; please check that it reads right:"
-            else
-              body+=$'\n\n'"The API reference changes on these pages a few minutes after this pull request merges:"
-            fi
+            body+=$'\n\n'"The API reference changes on these pages a few minutes after this pull request merges:"
             for page in $pages; do
               name=$(sed -nE 's/^title: *//p' "docs/$page/index.mdx" | head -1)
               body+=$'\n'"- [${name:-$page}]($DOCS_URL/$page/)"
@@ -298,37 +298,50 @@ jobs:
           git config user.name "$BOT"
           git config user.email "$BOT_EMAIL"
           git commit --quiet -m "$title" -m "$source"
-          # Already waiting for auto-merge, on this main and with these files: nothing to do.
+          # Already on this main and with these files: left as it is, but for auto-merge and mentions.
           if [ -n "$pr" ] && [ "$(git rev-parse "origin/$BRANCH^")" = "$(git rev-parse origin/main)" ] &&
             git diff --quiet "origin/$BRANCH" HEAD; then
             echo "waiting=$pr" >> "$GITHUB_OUTPUT"
             echo "::notice::#$pr already brings this in."
-            exit 0
-          fi
-          # Refused if the branch moved or appeared since the checkout.
-          expected=$(git rev-parse --verify --quiet "origin/$BRANCH" || true)
-          git push --force-with-lease="$BRANCH:$expected" origin "HEAD:refs/heads/$BRANCH"
-          if [ -n "$pr" ]; then
-            before=$(gh api "$pulls/$pr" --jq .body)
-            gh api --method PATCH "$pulls/$pr" -f title="$title" -f body="$body" > /dev/null
-            # A mention added by an edit notifies no one, so those new to the body get a comment.
-            new=
-            for mention in $mentions; do
-              if ! grep -qE "$mention([^A-Za-z0-9-]|$)" <<< "$before"; then
-                new+=" $mention"
-              fi
-            done
-            if [ -n "$new" ]; then
-              gh pr comment "$pr" --body "${new# }, the API reference changes on the pages above a few minutes after this pull request merges; please check that it reads right."
-            fi
           else
-            pr=$(gh api "$pulls" -f title="$title" -f body="$body" -f head="$BRANCH" -f base=main --jq .number)
+            # Refused if the branch moved or appeared since the checkout.
+            expected=$(git rev-parse --verify --quiet "origin/$BRANCH" || true)
+            git push --force-with-lease="$BRANCH:$expected" origin "HEAD:refs/heads/$BRANCH"
+            if [ -n "$pr" ]; then
+              gh api --method PATCH "$pulls/$pr" -f title="$title" -f body="$body" > /dev/null
+            else
+              pr=$(gh api "$pulls" -f title="$title" -f body="$body" -f head="$BRANCH" -f base=main --jq .number)
+            fi
+            echo "number=$pr" >> "$GITHUB_OUTPUT"
           fi
-          echo "number=$pr" >> "$GITHUB_OUTPUT"
-          # Without auto-merge the chain stops, so the issue says so.
-          if ! gh pr merge "$pr" --auto --squash; then
-            echo "::error::Auto-merge could not be turned on for #$pr; merge it by hand."
-            exit 1
+          # Auto-merge already on (an updated pull request keeps it) stays. When it cannot be turned on
+          # (GitHub refuses it for a pull request it would merge right away), the bot merges; a pull
+          # request it cannot merge either is closed, and the issue says so; the next run opens a
+          # new one.
+          auto_merge=$(gh pr view "$pr" --json autoMergeRequest --jq '.autoMergeRequest != null')
+          if [ "$auto_merge" != true ] && ! gh pr merge "$pr" --auto --squash; then
+            if gh pr merge "$pr" --squash; then
+              echo "number=$pr" >> "$GITHUB_OUTPUT"
+              echo "::notice::Auto-merge could not be turned on for #$pr, so the bot merged it."
+            else
+              gh pr close "$pr"
+              echo "closed=$pr" >> "$GITHUB_OUTPUT"
+              echo "::error::#$pr could not be merged, so it was closed."
+              exit 1
+            fi
+          fi
+          # Whoever merged is asked in a comment, as a mention added by an edit of the body notifies
+          # no one; once the pull request merges or will, so that nobody is asked about one that gets
+          # closed; and once: those the bot's comments already mention are left out.
+          asked=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --jq ".[] | select(.user.login == \"$BOT\") | .body")
+          new=
+          for mention in $mentions; do
+            if ! grep -qE "$mention([^A-Za-z0-9-]|$)" <<< "$asked"; then
+              new+=" $mention"
+            fi
+          done
+          if [ -n "$new" ]; then
+            gh pr comment "$pr" --body "${new# }, please check that the API reference reads right on the pages above."
           fi
 
   report:
@@ -337,6 +350,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: screens-docs-bot
+    # For the link to the pull-request job.
+    permissions:
+      actions: read
     steps:
       - name: Get the bot's token
         id: bot
@@ -361,6 +377,9 @@ jobs:
           PULL_REQUEST: ${{ needs.pull-request.result }}
           PR: ${{ needs.pull-request.outputs.number }}
           WAITING: ${{ needs.pull-request.outputs.waiting }}
+          CLOSED: ${{ needs.pull-request.outputs.closed }}
+          # The bot's token cannot read the run's jobs.
+          ACTIONS_TOKEN: ${{ github.token }}
           PREVIOUS: ${{ needs.generate.outputs.previous }}
           RECHECK: ${{ needs.generate.outputs.recheck }}
           GENERATOR: ${{ needs.generate.outputs.generator }}
@@ -393,18 +412,52 @@ jobs:
               text=$(issue_text "$issue")
               # Read back: see .github/scripts/api-reference.sh.
               if grep -qF "#$WAITING does not build" <<< "$text"; then
-                items=
-                for commit in $AFTER; do
-                  is_sha "$commit" || continue
-                  entry=$(entry_of "$commit")
-                  if [ -n "$entry" ] && ! grep -qF "${entry%% @*}" <<< "$text"; then
-                    items+=$'\n'"- $entry"
-                  fi
-                done
+                items=$(items_of "$AFTER" "$text")
                 if [ -n "$items" ]; then
                   gh issue comment "$issue" --body "Waiting for #$WAITING:$items"
                 fi
               fi
+            fi
+            exit 0
+          fi
+
+          # The bot's pull request was closed: it could not be merged. What it brings in and the
+          # library commits after it wait for the next run.
+          if [[ $CLOSED =~ ^[0-9]+$ ]] && is_sha "$COMMIT"; then
+            said=
+            if [ -n "$issue" ]; then
+              said=$(issue_text "$issue")
+            fi
+            text=
+            # Read back: see .github/scripts/api-reference.sh. Said once: a run that closes a pull
+            # request again adds only what else waits.
+            if ! grep -qF "could not be merged" <<< "$said"; then
+              # The job's key, as it has no name.
+              job=$(GH_TOKEN=$ACTIONS_TOKEN gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+                --jq '.jobs[] | select(.name == "pull-request") | .html_url' || true)
+              text+=$'\n\n'"#$CLOSED was closed: it could not be merged (${job:-$RUN_URL}). Once that is fixed, run **api reference** by hand to open a new one."
+            fi
+            if [ "$COMMIT" = "$PREVIOUS" ]; then
+              entry=${GENERATOR:+$(entry_in "$GITHUB_REPOSITORY" "$GENERATOR")}
+              brings="the generator change of $entry"
+            else
+              entry=$(entry_of "$COMMIT")
+              brings=$entry
+            fi
+            if [ -n "$entry" ] && ! grep -qF "${entry%% @*}" <<< "$said"; then
+              text+=$'\n\n'"#$CLOSED brings in $brings."
+            fi
+            items=$(items_of "$AFTER" "$said")
+            if [ -n "$items" ]; then
+              text+=$'\n\n'"Waiting for #$CLOSED:$items"
+            fi
+            text=${text#$'\n\n'}
+            if [ -z "$text" ]; then
+              echo "::notice::#$issue already says all this."
+            elif [ -n "$issue" ]; then
+              gh issue comment "$issue" --body "$text"
+            else
+              gh issue create --title "$ISSUE_TITLE" --body "$text"
             fi
             exit 0
           fi
@@ -450,18 +503,12 @@ jobs:
               fi
             fi
           fi
-          items=
-          for commit in "${failing[@]}"; do
-            entry=$(entry_of "$commit")
-            if [ -n "$entry" ] && ! grep -qF "${entry%% @*}" <<< "$listed"; then
-              items+=$'\n'"- $entry"
-            fi
-          done
+          items=$(items_of "${failing[*]}" "$listed")
 
           # The cause and the list are read back: see .github/scripts/api-reference.sh.
           text=
           if [ "$PULL_REQUEST" = failure ]; then
-            text+=$'\n\n'"The bot's pull request could not be opened, updated or set to merge automatically; see the run."
+            text+=$'\n\n'"The bot's pull request could not be opened or updated; see the run."
           fi
           if [ -n "$cause" ]; then
             text+=$'\n\n'"$cause"

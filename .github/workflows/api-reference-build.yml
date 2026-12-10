@@ -86,13 +86,7 @@ jobs:
           fi
           # The library commits after it. The runs after this one add those merged later.
           if [ -n "$commit" ]; then
-            items=
-            for after in $(library_commits "$commit" || true); do
-              entry=$(entry_of "$after")
-              if [ -n "$entry" ]; then
-                items+=$'\n'"- $entry"
-              fi
-            done
+            items=$(items_of "$(library_commits "$commit" || true)")
             if [ -n "$items" ]; then
               text+=$'\n\n'"Waiting for #$pr:$items"
             fi

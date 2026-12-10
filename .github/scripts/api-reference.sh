@@ -1,8 +1,9 @@
 # Constants and functions shared by .github/workflows/api-reference.yml and api-reference-build.yml.
 #
 # The issue's texts are also what the bot knows of it: the workflows read back the lines that start
-# with `gen:api fails`, the items under `Not published until this is fixed:`, and `#N does not
-# build`. Their wording must not change without the code that reads them.
+# with `gen:api fails`, the items under `Not published until this is fixed:`, `#N does not build`
+# and `could not be merged`. Their wording must not change without the code that
+# reads them.
 
 LIBRARY_REPOSITORY=software-mansion/react-native-screens
 LIBRARY=https://github.com/$LIBRARY_REPOSITORY
@@ -48,6 +49,20 @@ entry_in() {
 # A library commit as the bot names it.
 entry_of() {
   entry_in "$LIBRARY_REPOSITORY" "$1"
+}
+
+# The library commits `$1` that text `$2`, if given, does not name yet, as list items, each after a
+# line break; whatever is not a SHA is left out.
+items_of() {
+  local commit entry items=
+  for commit in $1; do
+    is_sha "$commit" || continue
+    entry=$(entry_of "$commit")
+    if [ -n "$entry" ] && ! grep -qF "${entry%% @*}" <<< "$2"; then
+      items+=$'\n'"- $entry"
+    fi
+  done
+  echo "$items"
 }
 
 # The issue the bot keeps open, if any. The bot opens no other issues; the API lists pull requests
