@@ -1,16 +1,14 @@
-# Says in the issue of api-reference.yml when the bot's pull request does not build: auto-merge
-# waits, and so do the library commits after it. Apart from api-reference.yml because it runs after
-# every build of `docs publish`, and that workflow's runs would drown among them. The constants and
-# functions are in .github/scripts/api-reference.sh.
+# Says in the issue of api-reference.yml when the bot's pull request does not build. The pull request
+# stays open, so that its build can be re-run; the runs of api-reference.yml pass over what it brings
+# in, and the next commit that generates carries it. Apart from api-reference.yml because it runs
+# after every build of `docs publish`, and that workflow's runs would drown among them. The
+# constants and functions are in .github/scripts/api-reference.sh.
 name: api reference build
 
 on:
   workflow_run:
     workflows: [docs publish]
     types: [completed]
-
-# One at a time, so that the issue says it once.
-concurrency: api-reference-build
 
 permissions: {}
 
@@ -22,8 +20,11 @@ jobs:
       !contains(fromJSON('["success", "cancelled", "skipped", "neutral"]'), github.event.workflow_run.conclusion) &&
       github.event.workflow_run.head_branch == 'bot/api-reference' &&
       github.event.workflow_run.head_repository.full_name == github.repository
+    # One at a time, so that the issue says it once. Set on the job, which runs only for the bot's
+    # pull request: the workflow runs after every build, and a newer run replaces one still waiting.
+    concurrency: api-reference-build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     environment: screens-docs-bot
     steps:
       - name: Get the bot's token
@@ -58,48 +59,31 @@ jobs:
             exit 0
           fi
           issue=$(open_issue)
+          said=
           if [ -n "$issue" ]; then
             said=$(issue_text "$issue")
-            # Read back: see .github/scripts/api-reference.sh.
-            if grep -qF "#$pr does not build" <<< "$said"; then
-              echo "::notice::#$issue already says that #$pr does not build."
-              exit 0
-            fi
           fi
-
-          text="#$pr does not build ($BUILD_URL), so it is not merged and the library commits after it wait. If the failure was temporary, re-run the build. Otherwise fix the cause on main, then run **api reference** by hand, which updates #$pr."
           # What it brings in, as api-reference.yml writes it in the commit message and title: the
           # library commit, and for a change of the generator alone, the docs commit that changed it.
           message=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA" --jq .commit.message)
-          commit=$(grep -F "$LIBRARY/commit/" <<< "$message" | grep -oE '[0-9a-f]{40}$' | tail -1 || true)
           if grep -q '^chore(docs): regenerate the API reference for ' <<< "$message"; then
-            entry=${commit:+$(entry_of "$commit")}
-            if [ -n "$entry" ]; then
-              text+=$'\n\n'"It brings in $entry."
-            fi
+            commit=$(grep -F "$LIBRARY/commit/" <<< "$message" | grep -oE '[0-9a-f]{40}$' || true)
+            brings=$(brought_in "$commit" "" "$said")
           else
-            generator=$(grep -F "https://github.com/$GITHUB_REPOSITORY/commit/" <<< "$message" | grep -oE '[0-9a-f]{40}$' | tail -1 || true)
-            entry=${generator:+$(entry_in "$GITHUB_REPOSITORY" "$generator")}
-            if [ -n "$entry" ]; then
-              text+=$'\n\n'"It brings in the generator change of $entry."
-            fi
+            generator=$(grep -F "https://github.com/$GITHUB_REPOSITORY/commit/" <<< "$message" | grep -oE '[0-9a-f]{40}$' || true)
+            brings=$(brought_in "" "$generator" "$said")
           fi
-          # The library commits after it. The runs after this one add those merged later.
-          if [ -n "$commit" ]; then
-            items=
-            for after in $(library_commits "$commit" || true); do
-              entry=$(entry_of "$after")
-              if [ -n "$entry" ]; then
-                items+=$'\n'"- $entry"
-              fi
-            done
-            if [ -n "$items" ]; then
-              text+=$'\n\n'"Waiting for #$pr:$items"
-            fi
+          if [ -z "$brings" ] && [ -n "$issue" ]; then
+            echo "::notice::#$issue already names what #$pr brings in."
+            exit 0
           fi
 
+          text="#$pr did not build ($BUILD_URL). If the failure was temporary, re-run the build; if it was fixed on main, run **api reference** by hand. Until it merges, $LATER"
+          if [ -n "$brings" ]; then
+            text+=$'\n\n'"$brings"
+          fi
           if [ -n "$issue" ]; then
             gh issue comment "$issue" --body "$text"
           else
-            gh issue create --title "$ISSUE_TITLE" --body "$text"
+            gh issue create --title "$ISSUE_TITLE" --body "$text"$'\n\n'"$HELP"
           fi

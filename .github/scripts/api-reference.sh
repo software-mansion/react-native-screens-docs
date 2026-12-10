@@ -1,8 +1,8 @@
 # Constants and functions shared by .github/workflows/api-reference.yml and api-reference-build.yml.
 #
 # The issue's texts are also what the bot knows of it: the workflows read back the lines that start
-# with `gen:api fails`, the items under `Not published until this is fixed:`, and `#N does not
-# build`. Their wording must not change without the code that reads them.
+# with `gen:api fails` and the items under `Not published until this is fixed:`. Their wording must
+# not change without the code that reads them.
 
 LIBRARY_REPOSITORY=software-mansion/react-native-screens
 LIBRARY=https://github.com/$LIBRARY_REPOSITORY
@@ -12,6 +12,10 @@ BOT='screens-docs-bot[bot]'
 # The address GitHub links to the bot's account, with its user ID.
 BOT_EMAIL='366025049+screens-docs-bot[bot]@users.noreply.github.com'
 ISSUE_TITLE='The API reference is behind the library'
+# Ends every issue the bot opens.
+HELP="The API reference may be behind the library's main until what this issue names is published; the bot then closes it. Once the cause is fixed, run **api reference** by hand on main; merging a fix to the docs' generator or to the library starts a run by itself."
+# Of the library commits after a pull request of the bot that does not merge.
+LATER='the library changes after it are not published yet. They go out with the next library merge, or sooner if you run **api reference** by hand.'
 
 # `generate` runs the library's code, so what later jobs take from it is checked with this.
 is_sha() {
@@ -50,6 +54,38 @@ entry_of() {
   entry_in "$LIBRARY_REPOSITORY" "$1"
 }
 
+# The library commits `$1` that text `$2`, if given, does not name yet, as list items, each after a
+# line break; whatever is not a SHA is left out.
+items_of() {
+  local commit entry items=
+  for commit in $1; do
+    is_sha "$commit" || continue
+    entry=$(entry_of "$commit")
+    if [ -n "$entry" ] && ! grep -qF "${entry%% @*}" <<< "$2"; then
+      items+=$'\n'"- $entry"
+    fi
+  done
+  echo "$items"
+}
+
+# What issue text `$3` does not say yet of a pull request of the bot that does not merge: the library
+# commit `$1` it brings in, as not published, or for a change of the generator alone (`$1` empty),
+# the docs commit `$2` that changed it.
+brought_in() {
+  local items entry
+  if [ -n "$1" ]; then
+    items=$(items_of "$1" "$3")
+    if [ -n "$items" ]; then
+      echo "Not published until this is fixed:$items"
+    fi
+  elif [ -n "$2" ]; then
+    entry=$(entry_in "$GITHUB_REPOSITORY" "$2")
+    if [ -n "$entry" ] && ! grep -qF "${entry%% @*}" <<< "$3"; then
+      echo "It brings in the generator change of $entry."
+    fi
+  fi
+}
+
 # The issue the bot keeps open, if any. The bot opens no other issues; the API lists pull requests
 # as issues too.
 open_issue() {
@@ -66,9 +102,8 @@ issue_text() {
   echo "$text"
 }
 
-# The library commits issue `$1` lists as not generating: its `gen:api fails …` lines and the items
-# under `Not published until this is fixed:`, not those waiting for a pull request to build. An
-# issue edited on GitHub has CRLF line ends.
+# The library commits issue `$1` lists as not published: its `gen:api fails …` lines and the items
+# under `Not published until this is fixed:`. An issue edited on GitHub has CRLF line ends.
 issue_list() {
   local text
   text=$(issue_text "$1") || return 1
