@@ -185,6 +185,19 @@ export const FEATURES: Record<string, Feature> = {
       },
     ],
   },
+  'components/modals/modal': {
+    entryPoint: `${LIB}/components/modals/modal/index.ts`,
+    label: 'Modal',
+    dir: 'react/components/modal',
+    components: [
+      {
+        id: 'modal',
+        label: 'Modal',
+        props: 'ModalProps',
+        merged: ['Modal'],
+      },
+    ],
+  },
   'components/modals/contained-modal': {
     entryPoint: `${LIB}/components/modals/contained-modal/index.ts`,
     label: 'ContainedModal',
@@ -207,6 +220,25 @@ export const FEATURES: Record<string, Feature> = {
         label: 'ContainedModalReplacingContent',
         props: 'ContainedModalReplacingContentProps',
         merged: ['ContainedModalReplacingContent'],
+      },
+    ],
+  },
+  'components/modals/full-screen-modal': {
+    entryPoint: `${LIB}/components/modals/full-screen-modal/index.ts`,
+    label: 'FullScreenModal',
+    dir: 'react/components/full-screen-modal',
+    components: [
+      {
+        id: 'over-content',
+        label: 'FullScreenModalOverContent',
+        props: 'FullScreenModalOverContentProps',
+        merged: ['FullScreenModalOverContent'],
+      },
+      {
+        id: 'replacing-content',
+        label: 'FullScreenModalReplacingContent',
+        props: 'FullScreenModalReplacingContentProps',
+        merged: ['FullScreenModalReplacingContent'],
       },
     ],
   },
