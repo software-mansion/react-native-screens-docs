@@ -1,0 +1,24 @@
+<ReferenceHeading source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L18"}>
+#### FullScreenModalReplacingContentAnimation {#fullscreenmodalreplacingcontentanimation}
+</ReferenceHeading>
+
+```ts
+type FullScreenModalReplacingContentAnimation =
+  | "default"
+  | "none"
+  | "coverVertical"
+  | "crossDissolve"
+  | "flipHorizontal";
+```
+
+Animation a [FullScreenModalReplacingContent](#replacing-content) opens and closes with.
+
+The following values are supported:
+- `'default'` — the UIKit default, `'coverVertical'`.
+- `'none'` — the modal opens and closes without an animation.
+- `'coverVertical'` — the content slides up from the bottom of the screen
+  and slides back down on close.
+- `'crossDissolve'` — the content cross-dissolves.
+- `'flipHorizontal'` — the window flips horizontally to reveal the content.
+
+**See:** [UIModalTransitionStyle](https://developer.apple.com/documentation/uikit/uimodaltransitionstyle)
