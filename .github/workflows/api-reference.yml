@@ -1,13 +1,15 @@
 # Keeps `next`'s API reference in step with the library's `main`, one library commit at a time: for
-# the first commit after `api-reference.lock.json` that changes what the reference is generated from,
-# a pull request from `bot/api-reference`, which auto-merge merges once `docs publish` builds it.
-# That merge starts the next run, so the commits go in one after another. A commit that does not
-# generate opens an issue, or adds to the open one, naming whoever merged it; the next commit that
-# generates carries its change and closes the issue. A pull request that does not build stays open
-# and the commits after it wait: api-reference-build.yml says so in the issue, and the runs after it
-# add the commits that wait. One for which auto-merge cannot be turned on is merged by the bot; one
-# it cannot merge either is closed, the issue says so, and the next run opens a new one. The constants and functions are in
-# .github/scripts/api-reference.sh.
+# a commit after `api-reference.lock.json` that changes what the reference is generated from, a pull
+# request from `bot/api-reference`, which auto-merge merges once `docs publish` builds it, or the bot
+# when GitHub would merge it right away. That merge starts the next run, so the commits go in one
+# after another. The run does not wait for the build.
+#
+# A commit that does not generate, or whose pull request does not merge, goes into one issue, which
+# names whoever merged it; api-reference-build.yml reports a pull request that does not build. The
+# runs pass over the commits the issue lists, and the next commit that generates carries them. The
+# issue is closed once they are published, or when a change merged in the docs makes a commit
+# generate again: the commits after it are then tried one at a time.
+# The constants and functions are in .github/scripts/api-reference.sh.
 name: api reference
 
 on:
@@ -29,8 +31,9 @@ on:
       - yarn.lock
   workflow_dispatch:
 
-# One run at a time. A newer run replaces one still waiting, which loses nothing: each starts from
-# the tips of both branches.
+# One run at a time. A newer run replaces one still waiting, which loses at most the order of a
+# change merged in the docs: each run starts from the tips of both branches, and the next commit
+# that generates brings in the rest.
 concurrency: api-reference
 
 permissions: {}
@@ -53,16 +56,17 @@ jobs:
       contents: read
       issues: read
     outputs:
-      # The commit the reference was generated from; whether this run tries again what the open
-      # issue lists; and the docs commit that last changed the generator, if it changed since.
+      # The commit the reference was generated from; whether this run tries every commit in order;
+      # whether the open issue lists commits not published yet; and the docs commit that last
+      # changed the generator, if it changed since.
       previous: ${{ steps.generate.outputs.previous }}
-      recheck: ${{ steps.generate.outputs.recheck }}
+      in_order: ${{ steps.generate.outputs.in_order }}
+      listed_left: ${{ steps.generate.outputs.listed_left }}
       generator: ${{ steps.generate.outputs.generator }}
-      # The library commit the patch brings in (`previous` for a change of the generator alone), the
-      # commits before it that did not generate, whose change it carries, and those after it.
+      # The library commit the patch brings in (`previous` for a change of the generator alone), and
+      # the library commits before it, whose change it carries.
       commit: ${{ steps.generate.outputs.commit }}
       carried: ${{ steps.generate.outputs.carried }}
-      after: ${{ steps.generate.outputs.after }}
       # The commits that did not generate, when none after them did.
       failing: ${{ steps.generate.outputs.failing }}
     steps:
@@ -93,45 +97,56 @@ jobs:
           echo "previous=$previous" >> "$GITHUB_OUTPUT"
           commits=$(library_commits "$previous")
 
-          # After a run by hand, or a change of the generator since the lock last moved (in the same
-          # commit too), what the open issue lists is tried again, `previous` alone first, for what
-          # the generator does on its own. Read from main, not from the event, so that a run that
-          # replaces a waiting one still does it. The generator is these entries of `on.push.paths`.
+          # The docs commit to name for a change of the generator since the lock last moved (in the
+          # same commit too). The generator is these entries of `on.push.paths`.
           generator=$(git log -1 --format=%H -- plugins/typedoc-rns scripts/gen-api.mjs scripts/library.mjs typedoc.config.mjs package.json yarn.lock)
           reference=$(git log -1 --format=%H -- api-reference.lock.json)
-          recheck=false
           if [ "$generator" = "$reference" ] || ! git merge-base --is-ancestor "$generator" "$reference"; then
             echo "generator=$generator" >> "$GITHUB_OUTPUT"
-            recheck=true
-          fi
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            recheck=true
-          fi
-          echo "recheck=$recheck" >> "$GITHUB_OUTPUT"
-          listed=
-          if [ "$recheck" = true ]; then
-            commits="$previous $commits"
-          else
-            issue=$(open_issue)
-            if [ -n "$issue" ]; then
-              listed=$(issue_list "$issue")
-            fi
           fi
 
-          # The commits that did not generate; those of the library are carried by the next that does.
-          failing=
-          carried=
-          tried=false
+          # A change merged in the docs by a person tries every commit in order, the lock's own first,
+          # for what the generator does on its own. Other runs pass over the commits the open issue
+          # lists; a run by hand that finds them all listed tries the newest, which would bring in
+          # all of them.
+          # A merge of the bot's pull request is the bot's commit, whoever or whatever merged it.
+          in_order=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_ACTOR" != "$BOT" ] &&
+            [ "$(git log -1 --format=%ae)" != "$BOT_EMAIL" ]; then
+            in_order=true
+          fi
+          echo "in_order=$in_order" >> "$GITHUB_OUTPUT"
+          listed=
+          issue=$(open_issue)
+          if [ -n "$issue" ]; then
+            listed=$(issue_list "$issue")
+          fi
+          queue=
+          left=false
           for commit in $commits; do
-            # A commit the open issue lists is not tried again.
+            entry=
             if [ -n "$listed" ]; then
               entry=$(entry_of "$commit")
-              if [ -n "$entry" ] && grep -qF "${entry%% @*}" <<< "$listed"; then
-                failing+=" $commit"
-                carried+=" $commit"
+            fi
+            if [ -n "$entry" ] && grep -qF "${entry%% @*}" <<< "$listed"; then
+              left=true
+              if [ "$in_order" = false ]; then
                 continue
               fi
             fi
+            queue+=" $commit"
+          done
+          echo "listed_left=$left" >> "$GITHUB_OUTPUT"
+          if [ "$in_order" = true ]; then
+            queue="$previous$queue"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ -z "$queue" ]; then
+            queue=$(tail -n 1 <<< "$commits")
+            queue=${queue:-$previous}
+          fi
+
+          # A commit that does not generate is carried by the next one that does.
+          failing=
+          for commit in $queue; do
             # The token is kept out of the environment of the library's code.
             if env -u GH_TOKEN yarn gen:api --ref "$commit"; then
               git add --all
@@ -141,25 +156,20 @@ jobs:
               fi
               git diff --cached --binary > "$RUNNER_TEMP/patch/api-reference.patch"
               echo "commit=$commit" >> "$GITHUB_OUTPUT"
-              echo "carried=$(xargs <<< "$carried")" >> "$GITHUB_OUTPUT"
-              # The library commits after it, which wait for it.
-              echo "after=$(xargs <<< "${commits#*"$commit"}")" >> "$GITHUB_OUTPUT"
+              # The library commits before it: none generated, or the issue lists them.
+              if [ "$commit" != "$previous" ]; then
+                echo "carried=$(xargs <<< "${commits%%"$commit"*}")" >> "$GITHUB_OUTPUT"
+              fi
               exit 0
             fi
             failing+=" $commit"
-            if [ "$commit" != "$previous" ]; then
-              carried+=" $commit"
-            fi
-            tried=true
           done
-          # Only what the open issue lists, none tried: nothing new to report.
-          if [ "$tried" = false ]; then
-            exit 0
+          if [ -n "$failing" ]; then
+            failing=$(xargs <<< "$failing")
+            echo "failing=$failing" >> "$GITHUB_OUTPUT"
+            echo "::error::gen:api fails since $LIBRARY/commit/${failing%% *} ($(wc -w <<< "$failing") commits)."
+            exit 1
           fi
-          failing=$(xargs <<< "$failing")
-          echo "failing=$failing" >> "$GITHUB_OUTPUT"
-          echo "::error::gen:api fails since $LIBRARY/commit/${failing%% *} ($(wc -w <<< "$failing") library commits)."
-          exit 1
 
       - name: Upload the patch
         if: steps.generate.outputs.commit != ''
@@ -176,10 +186,7 @@ jobs:
     timeout-minutes: 10
     environment: screens-docs-bot
     outputs:
-      # The pull request opened or updated; the one left as it was because it already brings this
-      # in; and the one closed because it could not be merged.
-      number: ${{ steps.update.outputs.number }}
-      waiting: ${{ steps.update.outputs.waiting }}
+      # The pull request closed because it could not be merged.
       closed: ${{ steps.update.outputs.closed }}
     steps:
       - name: Get the bot's token
@@ -219,6 +226,14 @@ jobs:
           # `generate` runs the library's code, so only commit SHAs are taken from it, and checked.
           for commit in $PREVIOUS $GENERATOR $COMMIT $CARRIED; do
             is_sha "$commit" || { echo "::error::$commit is not a commit SHA."; exit 1; }
+          done
+          # And only commits of the library's main after the lock.
+          after=$(library_commits "$PREVIOUS")
+          for commit in $COMMIT $CARRIED; do
+            if [ "$commit" != "$PREVIOUS" ] && ! grep -qxF "$commit" <<< "$after"; then
+              echo "::error::$commit is not a commit of the library's main after the lock."
+              exit 1
+            fi
           done
           pulls="repos/$GITHUB_REPOSITORY/pulls"
           pr=$(gh api --method GET "$pulls" -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" -f base=main --jq '.[0].number // empty')
@@ -270,7 +285,7 @@ jobs:
             title="chore(docs): regenerate the API reference for react-native-screens@${COMMIT:0:12}"
             body="Regenerates the API reference for ${link:-$LIBRARY/commit/$COMMIT}."
             if [ -n "$CARRIED" ]; then
-              body+=$'\n\n'"It also brings in these library changes, which did not generate on their own:"
+              body+=$'\n\n'"It also brings in these library changes, which were not published on their own:"
               for commit in $CARRIED; do
                 carried=$(entry_of "$commit")
                 named+=$'\n'"$carried"
@@ -301,7 +316,6 @@ jobs:
           # Already on this main and with these files: left as it is, but for auto-merge and mentions.
           if [ -n "$pr" ] && [ "$(git rev-parse "origin/$BRANCH^")" = "$(git rev-parse origin/main)" ] &&
             git diff --quiet "origin/$BRANCH" HEAD; then
-            echo "waiting=$pr" >> "$GITHUB_OUTPUT"
             echo "::notice::#$pr already brings this in."
           else
             # Refused if the branch moved or appeared since the checkout.
@@ -312,16 +326,17 @@ jobs:
             else
               pr=$(gh api "$pulls" -f title="$title" -f body="$body" -f head="$BRANCH" -f base=main --jq .number)
             fi
-            echo "number=$pr" >> "$GITHUB_OUTPUT"
           fi
-          # Auto-merge already on (an updated pull request keeps it) stays. When it cannot be turned on
-          # (GitHub refuses it for a pull request it would merge right away), the bot merges; a pull
-          # request it cannot merge either is closed, and the issue says so; the next run opens a
-          # new one.
+          # Auto-merge already on (an updated pull request keeps it) stays. GitHub refuses it for a
+          # pull request it would merge right away ("clean status"): the bot merges that one; a pull
+          # request it cannot merge either is closed, and the issue lists what it brings in.
           auto_merge=$(gh pr view "$pr" --json autoMergeRequest --jq '.autoMergeRequest != null')
-          if [ "$auto_merge" != true ] && ! gh pr merge "$pr" --auto --squash; then
+          if [ "$auto_merge" != true ] && ! refused=$(gh pr merge "$pr" --auto --squash 2>&1); then
+            if ! grep -q 'clean status' <<< "$refused"; then
+              echo "$refused"
+              exit 1
+            fi
             if gh pr merge "$pr" --squash; then
-              echo "number=$pr" >> "$GITHUB_OUTPUT"
               echo "::notice::Auto-merge could not be turned on for #$pr, so the bot merged it."
             else
               gh pr close "$pr"
@@ -330,9 +345,9 @@ jobs:
               exit 1
             fi
           fi
-          # Whoever merged is asked in a comment, as a mention added by an edit of the body notifies
-          # no one; once the pull request merges or will, so that nobody is asked about one that gets
-          # closed; and once: those the bot's comments already mention are left out.
+          # Whoever merged is asked in a comment, as an edit of the body notifies no one; only for a
+          # pull request that was not closed, and once: those the bot's comments already mention are
+          # left out.
           asked=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --jq ".[] | select(.user.login == \"$BOT\") | .body")
           new=
           for mention in $mentions; do
@@ -361,6 +376,7 @@ jobs:
           client-id: ${{ vars.SCREENS_DOCS_BOT_CLIENT_ID }}
           private-key: ${{ secrets.SCREENS_DOCS_BOT_PRIVATE_KEY }}
           permission-issues: write
+          permission-pull-requests: read
 
       - name: Check out
         uses: actions/checkout@v4
@@ -375,16 +391,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GENERATED: ${{ needs.generate.result }}
           PULL_REQUEST: ${{ needs.pull-request.result }}
-          PR: ${{ needs.pull-request.outputs.number }}
-          WAITING: ${{ needs.pull-request.outputs.waiting }}
           CLOSED: ${{ needs.pull-request.outputs.closed }}
           # The bot's token cannot read the run's jobs.
           ACTIONS_TOKEN: ${{ github.token }}
           PREVIOUS: ${{ needs.generate.outputs.previous }}
-          RECHECK: ${{ needs.generate.outputs.recheck }}
+          IN_ORDER: ${{ needs.generate.outputs.in_order }}
+          LISTED_LEFT: ${{ needs.generate.outputs.listed_left }}
           GENERATOR: ${{ needs.generate.outputs.generator }}
           COMMIT: ${{ needs.generate.outputs.commit }}
-          AFTER: ${{ needs.generate.outputs.after }}
           FAILING: ${{ needs.generate.outputs.failing }}
           # Who merged the library's pull request, sent with the library's event, so who started it.
           EVENT_MERGED_BY: ${{ github.event.client_payload.merged_by }}
@@ -396,68 +410,52 @@ jobs:
           issue=$(open_issue)
 
           if [ "$GENERATED" = success ] && [ "$PULL_REQUEST" != failure ]; then
-            # A library commit that generates carries the change of those before it that did not. A
-            # change of the generator alone fixes nothing.
-            if [ -n "$issue" ] && [ -n "$PR" ] && [ "$COMMIT" != "$PREVIOUS" ]; then
-              gh issue close "$issue" --comment "Fixed by #$PR ($RUN_URL)."
-            elif [ -n "$issue" ] && [ -z "$COMMIT" ]; then
-              # Nothing to publish: up to date, unless this run passed over what the issue lists.
-              listed=$(issue_list "$issue")
-              if [ "$RECHECK" = true ] || [ -z "$listed" ]; then
-                gh issue close "$issue" --comment "Fixed: the API reference is up to date ($RUN_URL)."
-              fi
-            elif [ -n "$issue" ] && [[ $WAITING =~ ^[0-9]+$ ]]; then
-              # The bot's pull request is unchanged. If it does not build, the library commits after
-              # it wait: those the issue does not name yet are added.
-              text=$(issue_text "$issue")
-              # Read back: see .github/scripts/api-reference.sh.
-              if grep -qF "#$WAITING does not build" <<< "$text"; then
-                items=$(items_of "$AFTER" "$text")
-                if [ -n "$items" ]; then
-                  gh issue comment "$issue" --body "Waiting for #$WAITING:$items"
-                fi
+            # After a change merged in the docs, what the issue lists failed with what came before
+            # it: once a commit generates, the commits after it are tried again one at a time, and
+            # a new issue names the first that fails. Otherwise the issue is closed once every commit
+            # it lists is published and the bot's pull request is merged: the run its merge starts
+            # closes it.
+            if [ -n "$issue" ] && [ "$IN_ORDER" = true ] && [ -n "$COMMIT" ]; then
+              gh issue close "$issue" --comment "Closed after a change in the docs: the library changes are tried again one at a time ($RUN_URL)."
+            elif [ -n "$issue" ] && [ "$LISTED_LEFT" != true ]; then
+              pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" -f base=main \
+                --jq '.[0].number // empty')
+              if [ -n "$pr" ]; then
+                echo "::notice::#$issue is closed once #$pr merges."
+              else
+                gh issue close "$issue" --comment "Fixed: everything listed here is published ($RUN_URL)."
               fi
             fi
             exit 0
           fi
 
-          # The bot's pull request was closed: it could not be merged. What it brings in and the
-          # library commits after it wait for the next run.
+          # The bot's pull request was closed: it could not be merged. Later runs pass over what it
+          # brings in.
           if [[ $CLOSED =~ ^[0-9]+$ ]] && is_sha "$COMMIT"; then
             said=
             if [ -n "$issue" ]; then
               said=$(issue_text "$issue")
             fi
-            text=
-            # Read back: see .github/scripts/api-reference.sh. Said once: a run that closes a pull
-            # request again adds only what else waits.
-            if ! grep -qF "could not be merged" <<< "$said"; then
-              # The job's key, as it has no name.
-              job=$(GH_TOKEN=$ACTIONS_TOKEN gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
-                --jq '.jobs[] | select(.name == "pull-request") | .html_url' || true)
-              text+=$'\n\n'"#$CLOSED was closed: it could not be merged (${job:-$RUN_URL}). Once that is fixed, run **api reference** by hand to open a new one."
-            fi
             if [ "$COMMIT" = "$PREVIOUS" ]; then
-              entry=${GENERATOR:+$(entry_in "$GITHUB_REPOSITORY" "$GENERATOR")}
-              brings="the generator change of $entry"
+              brings=$(brought_in "" "$GENERATOR" "$said")
             else
-              entry=$(entry_of "$COMMIT")
-              brings=$entry
+              brings=$(brought_in "$COMMIT" "" "$said")
             fi
-            if [ -n "$entry" ] && ! grep -qF "${entry%% @*}" <<< "$said"; then
-              text+=$'\n\n'"#$CLOSED brings in $brings."
+            if [ -z "$brings" ] && [ -n "$issue" ]; then
+              echo "::notice::#$issue already names what #$CLOSED brings in."
+              exit 0
             fi
-            items=$(items_of "$AFTER" "$said")
-            if [ -n "$items" ]; then
-              text+=$'\n\n'"Waiting for #$CLOSED:$items"
+            # The job's key, as it has no name.
+            job=$(GH_TOKEN=$ACTIONS_TOKEN gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+              --jq '.jobs[] | select(.name == "pull-request") | .html_url' || true)
+            text="#$CLOSED was closed: it could not be merged (see why in ${job:-$RUN_URL}), so $LATER"
+            if [ -n "$brings" ]; then
+              text+=$'\n\n'"$brings"
             fi
-            text=${text#$'\n\n'}
-            if [ -z "$text" ]; then
-              echo "::notice::#$issue already says all this."
-            elif [ -n "$issue" ]; then
+            if [ -n "$issue" ]; then
               gh issue comment "$issue" --body "$text"
             else
-              gh issue create --title "$ISSUE_TITLE" --body "$text"
+              gh issue create --title "$ISSUE_TITLE" --body "$text"$'\n\n'"$HELP"
             fi
             exit 0
           fi
@@ -477,14 +475,14 @@ jobs:
           # The first commit is the one gen:api fails since, unless the issue already names one and
           # this run passed over what it lists.
           cause=
-          if [ ${#failing[@]} -gt 0 ] && { ! grep -q '^gen:api fails' <<< "$listed" || [ "$RECHECK" = true ]; }; then
+          if [ ${#failing[@]} -gt 0 ] && { ! grep -q '^gen:api fails' <<< "$listed" || [ "$IN_ORDER" = true ]; }; then
             first=${failing[0]}
             failing=("${failing[@]:1}")
             entry=$(entry_of "$first")
             link=${entry%% @*}
-            # Not singled out again: after a change of the generator, if it is the cause already;
+            # Not singled out again: after a change merged in the docs, if it is the cause already;
             # otherwise, if the issue names it at all.
-            if [ -n "$link" ] && [ "$RECHECK" = true ]; then
+            if [ -n "$link" ] && [ "$IN_ORDER" = true ]; then
               if grep -qF -e "fails since $link" -e "fails already at $link" <<< "$listed"; then
                 link=
               fi
@@ -502,6 +500,10 @@ jobs:
                 cause="gen:api fails since $entry"
               fi
             fi
+          fi
+          # A commit whose pull request could not be opened is passed over too.
+          if [ "$PULL_REQUEST" = failure ] && [ "$COMMIT" != "$PREVIOUS" ]; then
+            failing+=("$COMMIT")
           fi
           items=$(items_of "${failing[*]}" "$listed")
 
@@ -527,6 +529,6 @@ jobs:
             if [[ $started_by =~ ^[A-Za-z0-9-]+$ ]] && ! grep -qE "@$started_by([^A-Za-z0-9-]|$)" <<< "$text"; then
               text+=$'\n\n'"Started by @$started_by."
             fi
-            text+=$'\n\n'"The API reference may be behind the library's main until a run succeeds; that run also closes this issue. Merging a fix to the docs' generator or to the library starts a new run. After a temporary failure, run **api reference** by hand on main."
+            text+=$'\n\n'"$HELP"
             gh issue create --title "$ISSUE_TITLE" --body "A run failed: $RUN_URL.$text"
           fi
