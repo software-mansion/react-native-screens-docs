@@ -1,4 +1,4 @@
-<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L557"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L558"}>
 #### StackHeaderAppearanceIOS {#stackheaderappearanceios}
 </ReferenceHeading>
 
@@ -10,6 +10,7 @@ interface StackHeaderAppearanceIOS { … }
 
 ```ts
 interface StackHeaderAppearanceIOS {
+  backgroundColor?: ColorValue;
   titleFontFamily?: string;
   titleFontSize?: number;
   titleFontWeight?: TextStyle['fontWeight'];
@@ -33,9 +34,10 @@ interface StackHeaderAppearanceIOS {
 
 </CollapsibleDeclaration>
 
-Fonts and colors of the header text and the header items.
+Background of the header, fonts and colors of the header text and the
+header items.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L699"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L710"}>
 ##### backButton {#stackheaderappearanceios-backbutton}
 </ReferenceHeading>
 
@@ -50,7 +52,20 @@ for the back button title, attribute by attribute — the unset attributes
 keep following the `button` appearance. Attributes can be customized per
 control state: `normal`, `highlighted`, `disabled` and `focused`.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L675"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L568"}>
+##### backgroundColor {#stackheaderappearanceios-backgroundcolor}
+</ReferenceHeading>
+
+```ts
+backgroundColor?: ColorValue;
+```
+
+Specifies the background color of the header.
+
+The color is drawn over the background effect of the header, so a color
+with alpha lower than 1 lets the effect show through.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L686"}>
 ##### button {#stackheaderappearanceios-button}
 </ReferenceHeading>
 
@@ -66,7 +81,7 @@ Also applies to the back button title; the
 override it per attribute. Attributes can be customized per control
 state: `normal`, `highlighted`, `disabled` and `focused`.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L617"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L628"}>
 ##### largeTitleFontColor {#stackheaderappearanceios-largetitlefontcolor}
 </ReferenceHeading>
 
@@ -76,7 +91,7 @@ largeTitleFontColor?: ColorValue;
 
 Specifies the font color used for the large title of the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L593"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L604"}>
 ##### largeTitleFontFamily {#stackheaderappearanceios-largetitlefontfamily}
 </ReferenceHeading>
 
@@ -86,7 +101,7 @@ largeTitleFontFamily?: string;
 
 Specifies the font family used for the large title of the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L599"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L610"}>
 ##### largeTitleFontSize {#stackheaderappearanceios-largetitlefontsize}
 </ReferenceHeading>
 
@@ -96,7 +111,7 @@ largeTitleFontSize?: number;
 
 Specifies the font size used for the large title of the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L611"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L622"}>
 ##### largeTitleFontStyle {#stackheaderappearanceios-largetitlefontstyle}
 </ReferenceHeading>
 
@@ -106,7 +121,7 @@ largeTitleFontStyle?: "normal" | "italic";
 
 Specifies the font style used for the large title of the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L605"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L616"}>
 ##### largeTitleFontWeight {#stackheaderappearanceios-largetitlefontweight}
 </ReferenceHeading>
 
@@ -116,7 +131,7 @@ largeTitleFontWeight?: TextStyle['fontWeight'];
 
 Specifies the font weight used for the large title of the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L687"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L698"}>
 ##### prominentButton {#stackheaderappearanceios-prominentbutton}
 </ReferenceHeading>
 
@@ -131,7 +146,7 @@ variant (on iOS below 26 these fall back to the `done` style, which this
 prop styles as well). Attributes can be customized per control state:
 `normal`, `highlighted`, `disabled` and `focused`.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L662"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L673"}>
 ##### subtitleFontColor {#stackheaderappearanceios-subtitlefontcolor}
 </ReferenceHeading>
 
@@ -143,7 +158,7 @@ Specifies the font color used for the subtitle of the header.
 
 Applies to both the regular and the large subtitle.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L626"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L637"}>
 ##### subtitleFontFamily {#stackheaderappearanceios-subtitlefontfamily}
 </ReferenceHeading>
 
@@ -155,7 +170,7 @@ Specifies the font family used for the subtitle of the header.
 
 Applies to both the regular and the large subtitle.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L635"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L646"}>
 ##### subtitleFontSize {#stackheaderappearanceios-subtitlefontsize}
 </ReferenceHeading>
 
@@ -167,7 +182,7 @@ Specifies the font size used for the subtitle of the header.
 
 Applies to both the regular and the large subtitle.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L653"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L664"}>
 ##### subtitleFontStyle {#stackheaderappearanceios-subtitlefontstyle}
 </ReferenceHeading>
 
@@ -179,7 +194,7 @@ Specifies the font style used for the subtitle of the header.
 
 Applies to both the regular and the large subtitle.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L644"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L655"}>
 ##### subtitleFontWeight {#stackheaderappearanceios-subtitlefontweight}
 </ReferenceHeading>
 
@@ -191,7 +206,7 @@ Specifies the font weight used for the subtitle of the header.
 
 Applies to both the regular and the large subtitle.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L587"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L598"}>
 ##### titleFontColor {#stackheaderappearanceios-titlefontcolor}
 </ReferenceHeading>
 
@@ -201,7 +216,7 @@ titleFontColor?: ColorValue;
 
 Specifies the font color used for the title of the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L563"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L574"}>
 ##### titleFontFamily {#stackheaderappearanceios-titlefontfamily}
 </ReferenceHeading>
 
@@ -211,7 +226,7 @@ titleFontFamily?: string;
 
 Specifies the font family used for the title of the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L569"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L580"}>
 ##### titleFontSize {#stackheaderappearanceios-titlefontsize}
 </ReferenceHeading>
 
@@ -221,7 +236,7 @@ titleFontSize?: number;
 
 Specifies the font size used for the title of the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L581"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L592"}>
 ##### titleFontStyle {#stackheaderappearanceios-titlefontstyle}
 </ReferenceHeading>
 
@@ -231,7 +246,7 @@ titleFontStyle?: "normal" | "italic";
 
 Specifies the font style used for the title of the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L575"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L586"}>
 ##### titleFontWeight {#stackheaderappearanceios-titlefontweight}
 </ReferenceHeading>
 
