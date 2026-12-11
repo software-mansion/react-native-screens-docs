@@ -37,11 +37,16 @@ export interface Component {
 export interface Feature {
   /** The family's barrel in the library, passed to TypeDoc as an entry point. */
   entryPoint: string;
-  /** The family's name, used in error messages. */
+  /**
+   * The family's name: the title of the page `yarn gen:api` writes for it, and used in error
+   * messages.
+   */
   label: string;
   /**
    * The docs folder; its API reference is generated into `<dir>/api-reference` and
-   * imported by the hand-written page at `<dir>/index.mdx`.
+   * imported by the page at `<dir>/index.mdx`, which `yarn gen:api` writes when it is missing.
+   * A family with components has its dir under `react/containers/` or `react/components/`, the
+   * sidebar sections that list it (scripts/family-pages.mjs).
    */
   dir: string;
   /** The sections of its API reference, in page order; empty for Common Types. */
