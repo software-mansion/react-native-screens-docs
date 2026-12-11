@@ -1,4 +1,4 @@
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L51"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L39"}>
 ### SafeAreaView {#safe-area-view}
 </ReferenceHeading>
 
@@ -10,7 +10,7 @@ This API is experimental. It may change in a breaking way — or be removed enti
 
 Accepts React Native's [View props](https://reactnative.dev/docs/view#props).
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L68"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L55"}>
 #### edges {#safe-area-view-edges}
 </ReferenceHeading>
 
@@ -19,8 +19,7 @@ edges?: Readonly<Partial<Record<SafeAreaViewEdge, SafeAreaViewEdgeMode>>>;
 ```
 
 Edges of the view that are inset by the safe area, and how the inset of
-each is combined with the view's own padding or margin, see
-[mode](#safe-area-view-mode).
+each is combined with the view's own padding.
 
 An edge that is not listed is `'off'`. `start` and `end` follow the
 layout direction of the view.
@@ -31,7 +30,7 @@ layout and cannot be combined with the inset before that.
 
 **Default:** No edge is inset.
 
-<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L84"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L64"}>
 #### insetType {#safe-area-view-insettype}
 </ReferenceHeading>
 
@@ -43,19 +42,6 @@ Kind of insets the view takes into account.
 
 **Default:** `'all'`
 
-<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L77"}>
-#### mode {#safe-area-view-mode}
-</ReferenceHeading>
-
-```ts
-mode?: SafeAreaViewMode;
-```
-
-How the insets are applied, as padding or as margin.
-
-**Default:** `'padding'`
-
 [type:SafeAreaViewEdge]: #safeareaviewedge
 [type:SafeAreaViewEdgeMode]: #safeareaviewedgemode
 [type:SafeAreaViewInsetType]: #safeareaviewinsettype
-[type:SafeAreaViewMode]: #safeareaviewmode
