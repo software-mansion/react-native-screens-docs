@@ -13,6 +13,7 @@ import {
 import {
   FEATURES,
   PAGE_GROUPS,
+  type Feature,
   commentOf,
   membersOf,
   parsePlatformTag,
@@ -62,15 +63,67 @@ const COMPONENTS = Object.values(FEATURES).flatMap(
   feature => feature.components,
 );
 
+/** The family a reflection is declared in: the feature of the module it belongs to. */
+function familyOf(reflection: Reflection): Feature | undefined {
+  const module = [reflection, ...ancestors(reflection)].find(
+    current =>
+      current.kindOf(ReflectionKind.Module) &&
+      Object.hasOwn(FEATURES, current.name),
+  );
+  return module && FEATURES[module.name];
+}
+
 /**
  * A component as users write it (`Host: TabsHost` in a namespace, `SafeAreaView`): one of the
- * names the feature map merges into a section, declared as a value.
+ * names its family's feature map entry merges into a section, declared as a value. Only its own
+ * family's: `Screen` of Tabs does not make a `Split.Screen` one.
  */
 function isComponent(reflection: Reflection): boolean {
   return (
     reflection.kindOf(ReflectionKind.Variable | ReflectionKind.Function) &&
-    COMPONENTS.some(component => component.merged.includes(reflection.name))
+    (familyOf(reflection)?.components ?? []).some(component =>
+      component.merged.includes(reflection.name),
+    )
   );
+}
+
+// The types React gives a component that is not a plain function: `memo`, `forwardRef`, `FC`.
+const COMPONENT_TYPE =
+  /(^|\.)(MemoExoticComponent|ForwardRefExoticComponent|NamedExoticComponent|FC|FunctionComponent|ComponentType)$/;
+
+/**
+ * A value users render that the feature map does not name: in PascalCase, and typed as a React
+ * component, or a function that takes an `XProps` or returns a React element
+ * (`function NewThing(props: NewThingProps)`). Its signature is not documented, so the comment
+ * checks would ask for a `@param` and `@returns`; the fix is the feature map instead.
+ */
+function isUnmappedComponent(reflection: DeclarationReflection): boolean {
+  if (
+    !reflection.kindOf(ReflectionKind.Variable | ReflectionKind.Function) ||
+    isComponent(reflection) ||
+    !/^[A-Z]/.test(reflection.name)
+  ) {
+    return false;
+  }
+  if (
+    reflection.type?.type === 'reference' &&
+    COMPONENT_TYPE.test(reflection.type.name)
+  ) {
+    return true;
+  }
+  return signaturesOf(reflection).some(
+    signature =>
+      /^\w+Props$/.test(signature.parameters?.[0]?.type?.toString() ?? '') ||
+      /\b(Element|ReactElement|ReactNode)\b/.test(
+        signature.type?.toString() ?? '',
+      ),
+  );
+}
+
+/** What to do about a component the feature map does not name, with the family it is in. */
+function unmappedComponentProblem(reflection: Reflection): string {
+  const family = familyOf(reflection)?.label ?? 'its family';
+  return `looks like a component: add it to the components of ${family} in plugins/typedoc-rns/feature-map.mts`;
 }
 
 function ancestors(reflection: Reflection): Reflection[] {
@@ -306,6 +359,9 @@ function reflectionProblems(
   }
   // A component's own signature is not documented; its props type is.
   if (isComponent(reflection)) return problems;
+  if (isUnmappedComponent(reflection)) {
+    return [...problems, unmappedComponentProblem(reflection)];
+  }
 
   const section = COMPONENTS.find(
     component => component.props === reflection.name,
@@ -385,10 +441,12 @@ export function commentProblems(project: ProjectReflection): Findings {
       if (comment) report(errors, reflection, tagProblems(comment));
     }
     if (!(reflection instanceof DeclarationReflection)) continue;
-    // Namespaces and modules too: a `@platform` there would never be shown.
+    // Namespaces and modules too: a `@platform` there would never be shown. A component the
+    // feature map does not name may have a component's `@platform`.
     if (
       !reflection.kindOf(NO_COMMENT_OF_ITS_OWN) &&
       !isComponent(reflection) &&
+      !isUnmappedComponent(reflection) &&
       !isProp(reflection, props)
     ) {
       const findings = nonPropPlatformFindings(reflection);
