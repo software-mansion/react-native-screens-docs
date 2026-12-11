@@ -2,7 +2,8 @@
 # a commit after `api-reference.lock.json` that changes what the reference is generated from, a pull
 # request from `bot/api-reference`, which auto-merge merges once `docs publish` builds it, or the bot
 # when GitHub would merge it right away. That merge starts the next run, so the commits go in one
-# after another. The run does not wait for the build.
+# after another. The run does not wait for the build. A family new to the feature map gets its page
+# and sidebar entry in the same pull request (scripts/family-pages.mjs).
 #
 # A commit that does not generate, or whose pull request does not merge, goes into one issue, which
 # names whoever merged it; api-reference-build.yml reports a pull request that does not build. The
@@ -25,8 +26,10 @@ on:
       - docs/**/api-reference/**
       - package.json
       - plugins/typedoc-rns/**
+      - scripts/family-pages.mjs
       - scripts/gen-api.mjs
       - scripts/library.mjs
+      - sidebar-families.json
       - typedoc.config.mjs
       - yarn.lock
   workflow_dispatch:
@@ -69,6 +72,8 @@ jobs:
       carried: ${{ steps.generate.outputs.carried }}
       # The commits that did not generate, when none after them did.
       failing: ${{ steps.generate.outputs.failing }}
+      # The docs commit it generated with, whose FEATURES made the pages and sidebar of the patch.
+      docs: ${{ steps.generate.outputs.docs }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -93,13 +98,14 @@ jobs:
         run: |
           source .github/scripts/api-reference.sh
           mkdir "$RUNNER_TEMP/patch"
+          echo "docs=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           previous=$(jq -r .commit api-reference.lock.json)
           echo "previous=$previous" >> "$GITHUB_OUTPUT"
           commits=$(library_commits "$previous")
 
           # The docs commit to name for a change of the generator since the lock last moved (in the
           # same commit too). The generator is these entries of `on.push.paths`.
-          generator=$(git log -1 --format=%H -- plugins/typedoc-rns scripts/gen-api.mjs scripts/library.mjs typedoc.config.mjs package.json yarn.lock)
+          generator=$(git log -1 --format=%H -- plugins/typedoc-rns scripts/family-pages.mjs scripts/gen-api.mjs scripts/library.mjs typedoc.config.mjs package.json yarn.lock)
           reference=$(git log -1 --format=%H -- api-reference.lock.json)
           if [ "$generator" = "$reference" ] || ! git merge-base --is-ancestor "$generator" "$reference"; then
             echo "generator=$generator" >> "$GITHUB_OUTPUT"
@@ -212,6 +218,13 @@ jobs:
           name: api-reference
           path: ${{ runner.temp }}/patch
 
+      # For scripts/family-pages.mjs, which reads the feature map: Node strips its types. Nothing is
+      # installed.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Update the pull request
         id: update
         env:
@@ -221,10 +234,11 @@ jobs:
           GENERATOR: ${{ needs.generate.outputs.generator }}
           COMMIT: ${{ needs.generate.outputs.commit }}
           CARRIED: ${{ needs.generate.outputs.carried }}
+          DOCS_COMMIT: ${{ needs.generate.outputs.docs }}
         run: |
           source .github/scripts/api-reference.sh
           # `generate` runs the library's code, so only commit SHAs are taken from it, and checked.
-          for commit in $PREVIOUS $GENERATOR $COMMIT $CARRIED; do
+          for commit in $PREVIOUS $GENERATOR $COMMIT $CARRIED $DOCS_COMMIT; do
             is_sha "$commit" || { echo "::error::$commit is not a commit SHA."; exit 1; }
           done
           # And only commits of the library's main after the lock.
@@ -245,13 +259,20 @@ jobs:
             echo "::notice::The reference on main changed during this run; the run that change started continues."
             exit 0
           fi
+          # The pages and sidebar of the patch follow from the FEATURES and pages `generate` read. A run
+          # follows a change of the generator; a hand-written page waits for the next library merge.
+          if ! git diff --quiet "$DOCS_COMMIT" HEAD -- plugins/typedoc-rns scripts/family-pages.mjs sidebar-families.json ':(glob)docs/**/index.mdx'; then
+            echo "::notice::The generator or a page on main changed during this run; the next run brings this in."
+            exit 0
+          fi
 
           # Only the index: nothing from the patch is written to disk.
           git apply --cached --allow-empty "$RUNNER_TEMP/patch/api-reference.patch"
-          # Only plain files (no symlinks or executables) of the reference, and the lock file. The page
-          # paths go into the pull request's body, so they may hold nothing but names.
+          # Only plain files (no symlinks or executables) of the reference, the lock file, a new page and
+          # the sidebar's family sections. The page paths go into the pull request's body, so they may
+          # hold nothing but names.
           files=$(git diff --cached --no-renames --raw)
-          if grep -vP '^:\d+ (100644|000000) \w+ \w+ [AMD]\t(docs/[a-z0-9-]+(/[a-z0-9-]+)*/api-reference/[A-Za-z0-9_./-]+\.mdx|api-reference\.lock\.json)$' <<< "$files"; then
+          if grep -vP '^:\d+ (100644|000000) \w+ \w+ ([AMD]\t(docs/[a-z0-9-]+(/[a-z0-9-]+)*/api-reference/[A-Za-z0-9_./-]+\.mdx|api-reference\.lock\.json)|A\tdocs/[a-z0-9-]+(/[a-z0-9-]+)*/index\.mdx|[AM]\tsidebar-families\.json)$' <<< "$files"; then
             echo "::error::The patch changes more than the API reference's files; see the lines above."
             exit 1
           fi
@@ -264,6 +285,19 @@ jobs:
           fi
           if [ "$(git show :api-reference.lock.json | jq -r .commit)" != "$COMMIT" ]; then
             echo "::error::The patch's api-reference.lock.json does not name $COMMIT."
+            exit 1
+          fi
+          # The new pages and the sidebar's family sections follow from FEATURES alone, so main's own
+          # code writes them again into the working tree, while the index holds the patch, and they
+          # must be the same: nothing changed or deleted against the patch, and nothing main writes
+          # that the patch lacks.
+          node scripts/family-pages.mjs > /dev/null
+          # Two assignments, so that `-e` stops the step if either command fails.
+          changed=$(git diff --name-only -- sidebar-families.json ':(glob)docs/**/index.mdx')
+          missing=$(git ls-files --others --exclude-standard -- docs sidebar-families.json)
+          if [ -n "$changed$missing" ]; then
+            printf '%s\n' $changed $missing
+            echo "::error::The patch's pages or sidebar sections are not what FEATURES makes; see the lines above."
             exit 1
           fi
 

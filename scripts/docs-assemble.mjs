@@ -9,10 +9,11 @@
 //
 // Paths, `--dir` included, are relative to the docs repository's root, where yarn runs scripts.
 //
-// A version's branch holds its content: `docs/`, `sidebars.js`, `api-reference.lock.json` and
-// `static/`. It becomes `versioned_docs/version-<name>/` with the lock inside,
-// `versioned_sidebars/version-<name>-sidebars.json` and an entry of `versions.json`, which
-// Docusaurus reads. All of it is gitignored. Everything is prepared and checked first and then
+// A version's branch holds its content: `docs/`, `sidebars.js`, `api-reference.lock.json`,
+// `static/` and `sidebar-families.json`, which its `sidebars.js` reads (a branch cut before the
+// sidebar's family sections were generated has none). It becomes `versioned_docs/version-<name>/`
+// with the lock inside, `versioned_sidebars/version-<name>-sidebars.json` and an entry of
+// `versions.json`, which Docusaurus reads. All of it is gitignored. Everything is prepared and checked first and then
 // moved in, so a failed run leaves the previous assembly as it was.
 //
 // Static files: every version is served from this checkout's `static/`, so a file it has is
@@ -36,6 +37,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { SIDEBAR_FAMILIES } from './family-pages.mjs';
 import {
   ASSEMBLED_STATIC_DIR,
   ASSEMBLED_VERSIONS_FILE,
@@ -224,7 +226,9 @@ function exportCommit(name, from, commit) {
   const folder = join(exported, name);
   const tar = `${folder}.tar`;
   mkdirSync(folder, { recursive: true });
-  const paths = [...CONTENT, STATIC].filter(path => present.includes(path));
+  const paths = [...CONTENT, STATIC, SIDEBAR_FAMILIES].filter(path =>
+    present.includes(path),
+  );
   git('archive', '--format=tar', `--output=${tar}`, commit, ...paths);
   execFileSync('tar', ['-xf', tar, '-C', folder]);
   return folder;

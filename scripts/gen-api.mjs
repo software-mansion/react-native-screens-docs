@@ -9,6 +9,9 @@
 // Source links point at the library commit the reference is generated from, recorded in
 // `api-reference.lock.json`. The checkout's path reaches TypeDoc as the `RNS_LIB_REPO`
 // environment variable (feature-map.mts); setting it in the shell works like `--lib`.
+// It also writes a family's page when it has none, and the sidebar's family sections
+// (scripts/family-pages.mjs).
+//
 // Paths, `--lib` included, are relative to the docs repository's root, where yarn runs scripts.
 
 import {
@@ -28,6 +31,7 @@ import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 
 import { RN_INTERNAL_NAME } from '../plugins/typedoc-rns/rn-internal-names.mts';
+import { sidebarFamilies, writeFamilyFiles } from './family-pages.mjs';
 import {
   checkoutRef,
   checkoutWarnings,
@@ -88,6 +92,10 @@ if (ref !== undefined) {
 }
 const { FEATURES, LIB_REPO, entryPoints, outputFile, outputRoot } =
   await import('../plugins/typedoc-rns/feature-map.mts');
+
+const features = Object.values(FEATURES);
+// Checked before anything is generated, so a family no sidebar section lists stops the run here.
+orExit(() => sidebarFamilies(features));
 
 const commit = orExit(() => libraryCommit(LIB_REPO));
 console.log(`[gen-api] Generating from ${LIB_REPO} at ${commit}.`);
@@ -202,7 +210,6 @@ if (typedoc.status !== 0) {
   exit('TypeDoc failed; the API reference was not changed.');
 }
 
-const features = Object.values(FEATURES);
 const roots = features.map(outputRoot);
 const generated = readdirSync(staging, { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())
@@ -255,5 +262,11 @@ const lock = {
   ...(ref !== undefined && ref !== commit && { ref }),
 };
 writeFileSync(LOCK_FILE, `${JSON.stringify(lock, null, 2)}\n`);
+
+for (const page of writeFamilyFiles(features)) {
+  console.log(
+    `[gen-api] Wrote ${page}; add an overview to it by hand if the family needs one.`,
+  );
+}
 
 console.log('[gen-api] Done.');
