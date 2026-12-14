@@ -3,6 +3,10 @@
 
 const lightCodeTheme = require('./src/theme/CodeBlock/highlighting-light.js');
 const darkCodeTheme = require('./src/theme/CodeBlock/highlighting-dark.js');
+const {
+  checkApiReference,
+  parseFrontMatter,
+} = require('./plugins/check-api-reference');
 
 import { topbarBannerReservationScript } from '@swmansion/t-rex-ui/topbar-banner'; // eslint-disable-line import/first
 import { TOP_BAR_BANNER } from './src/components/topbarBanner.config.ts'; // eslint-disable-line import/first
@@ -126,6 +130,7 @@ const config = {
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   markdown: {
+    parseFrontMatter,
     hooks: {
       onBrokenMarkdownLinks: 'throw',
     },
@@ -148,6 +153,8 @@ const config = {
           breadcrumbs: true,
           sidebarPath: require.resolve('./sidebars.js'),
           sidebarCollapsible: false,
+          // Before Docusaurus' own plugins, which add code to the tree.
+          beforeDefaultRemarkPlugins: [checkApiReference],
           // Links on the type names in the API reference's code blocks.
           remarkPlugins: [require('./plugins/remark-type-links')],
           // A page's source on its version's branch, where `docs/` holds it.
