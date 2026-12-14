@@ -14,6 +14,10 @@ import {
   readJsonFile,
   readVersionMap,
 } from './scripts/versions.mjs'; // eslint-disable-line import/first
+import {
+  checkApiReference,
+  parseFrontMatter,
+} from './plugins/check-api-reference.mts'; // eslint-disable-line import/first
 import { fileURLToPath } from 'node:url'; // eslint-disable-line import/first
 
 const firstBannerZone = TOP_BAR_BANNER.zones[0];
@@ -126,6 +130,7 @@ const config = {
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   markdown: {
+    parseFrontMatter,
     hooks: {
       onBrokenMarkdownLinks: 'throw',
     },
@@ -148,6 +153,8 @@ const config = {
           breadcrumbs: true,
           sidebarPath: require.resolve('./sidebars.js'),
           sidebarCollapsible: false,
+          // Before Docusaurus' own plugins, which add code to the tree.
+          beforeDefaultRemarkPlugins: [checkApiReference],
           // Links on the type names in the API reference's code blocks.
           remarkPlugins: [require('./plugins/remark-type-links')],
           // A page's source on its version's branch, where `docs/` holds it.

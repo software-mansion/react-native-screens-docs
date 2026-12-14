@@ -25,6 +25,7 @@ on:
       - api-reference.lock.json
       - docs/**/api-reference/**
       - package.json
+      - plugins/check-api-reference.mts
       - plugins/typedoc-rns/**
       - scripts/family-pages.mjs
       - scripts/gen-api.mjs
@@ -270,21 +271,24 @@ jobs:
           git apply --cached --allow-empty "$RUNNER_TEMP/patch/api-reference.patch"
           # Only plain files (no symlinks or executables) of the reference, the lock file, a new page and
           # the sidebar's family sections. The page paths go into the pull request's body, so they may
-          # hold nothing but names.
+          # hold nothing but names. The reference's file names start with `_`: Docusaurus would make
+          # any other a page of its own.
           files=$(git diff --cached --no-renames --raw)
-          if grep -vP '^:\d+ (100644|000000) \w+ \w+ ([AMD]\t(docs/[a-z0-9-]+(/[a-z0-9-]+)*/api-reference/[A-Za-z0-9_./-]+\.mdx|api-reference\.lock\.json)|A\tdocs/[a-z0-9-]+(/[a-z0-9-]+)*/index\.mdx|[AM]\tsidebar-families\.json)$' <<< "$files"; then
+          if grep -vP '^:\d+ (100644|000000) \w+ \w+ ([AMD]\t(docs/[a-z0-9-]+(/[a-z0-9-]+)*/api-reference/([A-Za-z0-9-]+/)*_[A-Za-z0-9_.-]+\.mdx|api-reference\.lock\.json)|A\tdocs/[a-z0-9-]+(/[a-z0-9-]+)*/index\.mdx|[AM]\tsidebar-families\.json)$' <<< "$files"; then
             echo "::error::The patch changes more than the API reference's files; see the lines above."
             exit 1
           fi
-          # MDX runs its `import` and `export` lines; the generator writes only these two kinds.
+          # MDX runs its `import` and `export` lines; the generator writes only these two kinds. The
+          # build refuses any other code (plugins/check-api-reference.mts).
           added=$(git diff --cached -U0 -- docs)
           if grep -E '^\+(import|export)\b' <<< "$added" |
             grep -vE "^\+import [A-Za-z0-9_]+ from '\./[^']+\.mdx';$|^\+import Anchor from '@theme/MDXComponents/A';$"; then
             echo "::error::The patch adds imports or exports the generator does not write; see the lines above."
             exit 1
           fi
-          if [ "$(git show :api-reference.lock.json | jq -r .commit)" != "$COMMIT" ]; then
-            echo "::error::The patch's api-reference.lock.json does not name $COMMIT."
+          # The whole file: the reference's source links are built from it.
+          if [ "$(git show :api-reference.lock.json)" != "$(jq -n --arg repository "$LIBRARY" --arg commit "$COMMIT" '{$repository, $commit}')" ]; then
+            echo "::error::The patch's api-reference.lock.json does not name $LIBRARY and $COMMIT alone."
             exit 1
           fi
           # The new pages and the sidebar's family sections follow from FEATURES alone, so main's own
