@@ -3,10 +3,6 @@
 
 const lightCodeTheme = require('./src/theme/CodeBlock/highlighting-light.js');
 const darkCodeTheme = require('./src/theme/CodeBlock/highlighting-dark.js');
-const {
-  checkApiReference,
-  parseFrontMatter,
-} = require('./plugins/check-api-reference');
 
 import { topbarBannerReservationScript } from '@swmansion/t-rex-ui/topbar-banner'; // eslint-disable-line import/first
 import { TOP_BAR_BANNER } from './src/components/topbarBanner.config.ts'; // eslint-disable-line import/first
@@ -18,6 +14,10 @@ import {
   readJsonFile,
   readVersionMap,
 } from './scripts/versions.mjs'; // eslint-disable-line import/first
+import {
+  checkApiReference,
+  parseFrontMatter,
+} from './plugins/check-api-reference.mts'; // eslint-disable-line import/first
 import { fileURLToPath } from 'node:url'; // eslint-disable-line import/first
 
 const firstBannerZone = TOP_BAR_BANNER.zones[0];

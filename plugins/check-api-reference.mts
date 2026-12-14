@@ -10,9 +10,37 @@
 // A separate parser would read some files differently: Docusaurus unwraps ```mdx-code-block
 // fences, and the `:::` that closes a note also ends a code block inside it.
 
-const { relative, resolve } = require('node:path');
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const SITE = resolve(__dirname, '..');
+import type { ParseFrontMatter } from '@docusaurus/types';
+
+/** What the check reads of a node of the Markdown tree. */
+interface MarkdownNode {
+  type: string;
+  name?: string | null;
+  value?: string;
+  url?: string;
+  label?: string | null;
+  lang?: string | null;
+  /** A list on an element, an object on a directive. */
+  attributes?: Attribute[] | Record<string, string>;
+  children?: MarkdownNode[];
+}
+
+interface Attribute {
+  /** Missing on a spread attribute. */
+  name?: string;
+  value?: string | null | { value: string };
+}
+
+/** The file Docusaurus compiles; `fail` throws. */
+interface MarkdownFile {
+  path: string;
+  fail(reason: string, node: MarkdownNode): never;
+}
+
+const SITE = fileURLToPath(new URL('..', import.meta.url));
 
 /** The Markdown that is only text. No images: Docusaurus makes a `require` of a local one. */
 const TEXT = new Set([
@@ -42,8 +70,8 @@ const TEXT = new Set([
 ]);
 
 /**
- * The text a heading may hold: what the table of contents escapes. It shows a heading's text as
- * HTML, and takes any other node's as it is.
+ * What a heading may hold. Docusaurus also puts headings in the table of contents, as HTML, and
+ * escapes the text of these nodes only.
  */
 const HEADING_TEXT = new Set([
   'delete',
@@ -55,25 +83,31 @@ const HEADING_TEXT = new Set([
 ]);
 
 /**
- * A web or mail address (`react-native@0.79` reads as one), a page or an anchor. Docusaurus
+ * A web or mail address (`react-native@0.79.x` reads as one), a page or an anchor. Docusaurus
  * publishes any other file a link names, and `!` or `?` in a path runs a loader on it.
  */
 const LINK = /^(https?:\/\/\S*|mailto:\S*|([\w./-]+\.mdx)?(#[\w-]+)?)$/;
 
-/** A part's name starts with a capital: `<script>` is an HTML element, also when imported. */
-const PART_IMPORT = /^import ([A-Z]\w*) from '\.\/[\w./-]+\.mdx';$/;
-const ANCHOR_IMPORT = "import Anchor from '@theme/MDXComponents/A';";
+/**
+ * An import of a part of the page or of `Anchor`. The name starts with a capital: `<script>` is an
+ * HTML element, also when imported.
+ */
+const IMPORT =
+  /^import ([A-Z]\w*) from '(\.\/[\w./-]+\.mdx|@theme\/MDXComponents\/A)';$/;
 
-/** The elements the generator writes besides a file's parts, with a check of each attribute. */
-const ELEMENTS = {
+/** An element's attributes, each with a check of its value. */
+type AttributeChecks = Record<string, (value: Attribute['value']) => boolean>;
+
+/** The elements the generator writes besides a page's parts. */
+const ELEMENTS: Record<string, AttributeChecks> = {
   Anchor: { id: value => typeof value === 'string' },
   CollapsibleDeclaration: {},
   ReferenceHeading: { platforms: isJson, source: isJson },
 };
 
 /** Whether an attribute's value is `{…}` around JSON, so data and not code. */
-function isJson(value) {
-  if (value?.type !== 'mdxJsxAttributeValueExpression') return false;
+function isJson(value: Attribute['value']): boolean {
+  if (typeof value !== 'object' || value === null) return false;
   try {
     JSON.parse(value.value);
     return true;
@@ -83,11 +117,11 @@ function isJson(value) {
 }
 
 /** Whether `filePath` is in an `api-reference/` folder of the site, in any version. */
-function isApiReference(filePath) {
+function isApiReference(filePath: string): boolean {
   return /[\\/]api-reference[\\/]/.test(relative(SITE, filePath));
 }
 
-function isText(node, inHeading) {
+function isText(node: MarkdownNode, inHeading: boolean): boolean {
   return (
     (inHeading ? HEADING_TEXT : TEXT).has(node.type) &&
     // The mermaid theme draws it as a diagram.
@@ -99,46 +133,42 @@ function isText(node, inHeading) {
 }
 
 /** A remark plugin that fails on an API reference file with anything but text and `ELEMENTS`. */
-function checkApiReference() {
-  return (root, file) => {
+export function checkApiReference() {
+  return (root: MarkdownNode, file: MarkdownFile): void => {
     if (!isApiReference(file.path)) return;
 
-    /** The parts the file imports, which it shows without attributes. */
-    const parts = new Set();
+    const allowedElements = new Map(Object.entries(ELEMENTS));
 
-    function isImport(line) {
-      const part = PART_IMPORT.exec(line)?.[1];
-      if (part) parts.add(part);
-      return part !== undefined || line === ANCHOR_IMPORT;
+    /** Whether `line` imports a part; the file may then show it, without attributes. */
+    function isImport(line: string): boolean {
+      const part = IMPORT.exec(line)?.[1];
+      if (part && !allowedElements.has(part)) allowedElements.set(part, {});
+      return part !== undefined;
     }
 
-    function isElement({ name, attributes }) {
-      const checks = Object.hasOwn(ELEMENTS, name ?? '')
-        ? ELEMENTS[name]
-        : parts.has(name) && {};
+    function isElement(node: MarkdownNode): boolean {
+      const checks = allowedElements.get(node.name ?? '');
       return (
-        Boolean(checks) &&
-        attributes.every(
-          attribute =>
-            // A spread attribute has no name.
-            Object.hasOwn(checks, attribute.name ?? '') &&
-            checks[attribute.name](attribute.value),
+        checks !== undefined &&
+        (node.attributes as Attribute[]).every(
+          ({ name = '', value }) =>
+            Object.hasOwn(checks, name) && checks[name]!(value),
         )
       );
     }
 
-    function isAllowed(node, inHeading) {
+    function isAllowed(node: MarkdownNode, inHeading: boolean): boolean {
       if (node.type === 'mdxjsEsm')
-        return node.value.split('\n').every(isImport);
+        return node.value!.split('\n').every(isImport);
       if (node.type === 'mdxJsxFlowElement') return isElement(node);
       return isText(node, inHeading);
     }
 
-    function visit(node, inHeading) {
+    function visit(node: MarkdownNode, inHeading: boolean): void {
       if (!isAllowed(node, inHeading)) {
         const what = node.name ?? node.url ?? node.label ?? node.value ?? '';
         file.fail(
-          `The API reference may hold only text and what the generator writes, not this ${node.type}${inHeading ? ' in a heading' : ''}: ${what}\nChange the comment in the library, or allow it in plugins/check-api-reference.js.`,
+          `The API reference may hold only text and what the generator writes, not this ${node.type}${inHeading ? ' in a heading' : ''}: ${what}\nChange the comment in the library, or allow it in plugins/check-api-reference.mts.`,
           node,
         );
       }
@@ -154,7 +184,7 @@ function checkApiReference() {
  * Docusaurus' `markdown.parseFrontMatter` that refuses front matter in the API reference: the
  * generator writes none, and one that opens with `---js` is run as code, before any plugin.
  */
-async function parseFrontMatter(params) {
+export const parseFrontMatter: ParseFrontMatter = async params => {
   // A byte order mark before it is skipped by the parser.
   if (
     isApiReference(params.filePath) &&
@@ -165,6 +195,4 @@ async function parseFrontMatter(params) {
     );
   }
   return params.defaultParseFrontMatter(params);
-}
-
-module.exports = { checkApiReference, parseFrontMatter };
+};

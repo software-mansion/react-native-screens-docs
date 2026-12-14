@@ -25,7 +25,7 @@ on:
       - api-reference.lock.json
       - docs/**/api-reference/**
       - package.json
-      - plugins/check-api-reference.js
+      - plugins/check-api-reference.mts
       - plugins/typedoc-rns/**
       - scripts/family-pages.mjs
       - scripts/gen-api.mjs
@@ -279,7 +279,7 @@ jobs:
             exit 1
           fi
           # MDX runs its `import` and `export` lines; the generator writes only these two kinds. The
-          # build refuses any other code (plugins/check-api-reference.js).
+          # build refuses any other code (plugins/check-api-reference.mts).
           added=$(git diff --cached -U0 -- docs)
           if grep -E '^\+(import|export)\b' <<< "$added" |
             grep -vE "^\+import [A-Za-z0-9_]+ from '\./[^']+\.mdx';$|^\+import Anchor from '@theme/MDXComponents/A';$"; then
