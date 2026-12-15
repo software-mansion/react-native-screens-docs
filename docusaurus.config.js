@@ -3,6 +3,7 @@
 
 const lightCodeTheme = require('./src/theme/CodeBlock/highlighting-light.js');
 const darkCodeTheme = require('./src/theme/CodeBlock/highlighting-dark.js');
+const { url, baseUrl, noIndex } = require('./site.json');
 
 import { topbarBannerReservationScript } from '@swmansion/t-rex-ui/topbar-banner'; // eslint-disable-line import/first
 import { TOP_BAR_BANNER } from './src/components/topbarBanner.config.ts'; // eslint-disable-line import/first
@@ -14,7 +15,23 @@ import {
   readJsonFile,
   readVersionMap,
 } from './scripts/versions.mjs'; // eslint-disable-line import/first
+import {
+  checkApiReference,
+  parseFrontMatter,
+} from './plugins/check-api-reference.mts'; // eslint-disable-line import/first
 import { fileURLToPath } from 'node:url'; // eslint-disable-line import/first
+
+// Docusaurus corrects these slashes itself; topbarBanner.config.ts and api-reference.yml use the
+// values as they are written. Without `noIndex`, search engines would list the site.
+if (
+  url.endsWith('/') ||
+  !/^\/(.*\/)?$/.test(baseUrl) ||
+  typeof noIndex !== 'boolean'
+) {
+  throw new Error(
+    'site.json: `url` must not end with "/", `baseUrl` must start and end with "/", and `noIndex` must be true or false.',
+  );
+}
 
 const firstBannerZone = TOP_BAR_BANNER.zones[0];
 const bannerReservationHeadTags = firstBannerZone
@@ -111,21 +128,17 @@ const config = {
   title: 'React Native Screens',
   favicon: 'img/favicon.ico',
 
-  url: 'https://docs.swmansion.com',
-
-  baseUrl: '/react-native-screens-docs/',
+  url,
+  baseUrl,
+  noIndex,
 
   organizationName: 'software-mansion',
   projectName: 'react-native-screens-docs',
 
-  // TODO: remove once the site is ready for public traffic and the
-  // docs.swmansion.com DNS swap lands. Until then, keep the deploy
-  // hidden from search engines.
-  noIndex: true,
-
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   markdown: {
+    parseFrontMatter,
     hooks: {
       onBrokenMarkdownLinks: 'throw',
     },
@@ -148,6 +161,8 @@ const config = {
           breadcrumbs: true,
           sidebarPath: require.resolve('./sidebars.js'),
           sidebarCollapsible: false,
+          // Before Docusaurus' own plugins, which add code to the tree.
+          beforeDefaultRemarkPlugins: [checkApiReference],
           // Links on the type names in the API reference's code blocks.
           remarkPlugins: [require('./plugins/remark-type-links')],
           // A page's source on its version's branch, where `docs/` holds it.
