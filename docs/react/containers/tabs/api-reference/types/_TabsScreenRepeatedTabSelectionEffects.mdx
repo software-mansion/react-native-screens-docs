@@ -1,12 +1,30 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L66"}>
+<ReferenceHeading source={"src/components/tabs/screen/TabsScreen.types.ts#L57"}>
 #### TabsScreenRepeatedTabSelectionEffects {#tabsscreenrepeatedtabselectioneffects}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Special effects triggered by selecting the already focused tab bar item.
+```ts
+interface TabsScreenRepeatedTabSelectionEffects { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L74"}>
+```ts
+interface TabsScreenRepeatedTabSelectionEffects {
+  popToRoot?: boolean;
+  scrollToTop?: boolean;
+}
+```
+
+</CollapsibleDeclaration>
+
+Special effects for repeated tab selection (selecting already focused tab
+bar item).
+
+[popToRoot](#tabsscreenrepeatedtabselectioneffects-poptoroot) has
+priority over
+[scrollToTop](#tabsscreenrepeatedtabselectioneffects-scrolltotop).
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L65"}>
 ##### popToRoot {#tabsscreenrepeatedtabselectioneffects-poptoroot}
 </ReferenceHeading>
 
@@ -14,13 +32,12 @@ Special effects triggered by selecting the already focused tab bar item.
 popToRoot?: boolean;
 ```
 
-When a Stack is nested inside the tab screen and repeated
-selection is detected, the Stack will pop to its root
-screen.
+When Stack is nested inside tab screen and repeated selection is detected,
+the Stack will pop to root screen.
 
 **Default:** `true`
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L82"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L76"}>
 ##### scrollToTop {#tabsscreenrepeatedtabselectioneffects-scrolltotop}
 </ReferenceHeading>
 
@@ -28,10 +45,9 @@ screen.
 scrollToTop?: boolean;
 ```
 
-When there is a ScrollView in the first descendant chain
-from the tab screen and repeated selection is detected, the
-ScrollView will be scrolled to top.
+When repeated selection is detected, the content scroll view of the tab
+screen is scrolled to the top.
+
+The content scroll view can be designated with a [ScrollViewMarker](../../../../components/scroll-view-marker/index.mdx#scroll-view-marker).
 
 **Default:** `true`
-
-</div>

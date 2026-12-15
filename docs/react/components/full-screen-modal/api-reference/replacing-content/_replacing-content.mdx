@@ -1,0 +1,132 @@
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L28"}>
+### FullScreenModalReplacingContent {#replacing-content}
+</ReferenceHeading>
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L63"}>
+#### animation {#replacing-content-animation}
+</ReferenceHeading>
+
+```ts
+animation?: FullScreenModalReplacingContentAnimation;
+```
+
+Animation the modal opens and closes with.
+
+**Default:** `'default'`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L39"}>
+#### children {#replacing-content-children}
+</ReferenceHeading>
+
+```ts
+children?: ReactNode;
+```
+
+Content of the modal.
+
+Replaces the content underneath, which is removed from the window while
+the modal is open. The children stay mounted while the modal is closed, so
+their React state survives presentations.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L55"}>
+#### isOpen {#replacing-content-isopen}
+</ReferenceHeading>
+
+```ts
+isOpen: boolean;
+```
+
+Requests the modal to be presented (`true`) or dismissed (`false`).
+
+`true` expresses intent, not a guarantee of visibility. While the modal's
+own dismissal is in progress, it waits for it to end. While the modal's
+element is outside the window (e.g. under an open
+[FullScreenModalReplacingContent](#replacing-content)), it waits until the element
+enters the window again. When the modal is closed natively,
+`onNativeDismiss` fires; `isOpen` then stays `true` and nothing presents
+the modal again until it is set to `false` and back to `true`.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L87"}>
+#### onDidAppear {#replacing-content-ondidappear}
+</ReferenceHeading>
+
+```ts
+onDidAppear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+Called when the modal's view has appeared.
+
+Fires on presentation, and again when a
+[FullScreenModalReplacingContent](#replacing-content) presented over this modal is
+dismissed.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L111"}>
+#### onDidDisappear {#replacing-content-ondiddisappear}
+</ReferenceHeading>
+
+```ts
+onDidDisappear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+Called when the modal's view has disappeared.
+
+Fires on dismissal, and also when a
+[FullScreenModalReplacingContent](#replacing-content) is presented over this modal, so
+it does not mean that the modal was closed. Use `onDismiss` and
+`onNativeDismiss` for that.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L118"}>
+#### onDismiss {#replacing-content-ondismiss}
+</ReferenceHeading>
+
+```ts
+onDismiss?: NativeEventHandler<EmptyEventPayload>;
+```
+
+Called when the modal was dismissed because `isOpen` became `false`.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L131"}>
+#### onNativeDismiss {#replacing-content-onnativedismiss}
+</ReferenceHeading>
+
+```ts
+onNativeDismiss?: NativeEventHandler<EmptyEventPayload>;
+```
+
+Called when the modal was closed while `isOpen` was still `true`.
+
+This happens when the modal is taken down by someone else, e.g. UIKit
+dismisses a sheet below it together with every modal presented over the
+sheet. It is highly recommended to use this callback to synchronize your
+local React state, e.g. by setting `isOpen` back to `false`.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L75"}>
+#### onWillAppear {#replacing-content-onwillappear}
+</ReferenceHeading>
+
+```ts
+onWillAppear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+Called when the modal's view is about to appear.
+
+Fires on presentation, and again when a
+[FullScreenModalReplacingContent](#replacing-content) presented over this modal is
+dismissed.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/full-screen-modal/FullScreenModalReplacingContent.types.ts#L98"}>
+#### onWillDisappear {#replacing-content-onwilldisappear}
+</ReferenceHeading>
+
+```ts
+onWillDisappear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+Called when the modal's view is about to disappear.
+
+Fires on dismissal, and also when a
+[FullScreenModalReplacingContent](#replacing-content) is presented over this modal.
+
+[type:EmptyEventPayload]: ../../../../common-types/index.mdx#emptyeventpayload
+[type:FullScreenModalReplacingContentAnimation]: #fullscreenmodalreplacingcontentanimation
+[type:NativeEventHandler]: ../../../../common-types/index.mdx#nativeeventhandler

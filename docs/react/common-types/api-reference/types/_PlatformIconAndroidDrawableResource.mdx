@@ -1,21 +1,28 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L123"}>
+<ReferenceHeading source={"src/components/shared/types.ts#L170"}>
 #### PlatformIconAndroidDrawableResource {#platformiconandroiddrawableresource}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
 ```ts
-type PlatformIconAndroidDrawableResource = {
-  name: string;
-  type: "drawableResource";
-};
+interface PlatformIconAndroidDrawableResource { … }
 ```
 
-Icon backed by an Android drawable resource, referenced by `name`.
+```ts
+interface PlatformIconAndroidDrawableResource {
+  type: "drawableResource";
+  name: string;
+}
+```
 
-Discriminated by `type: 'drawableResource'`.
+</CollapsibleDeclaration>
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L131"}>
+Icon loaded from an Android drawable resource.
+
+The resource is looked up by name among the drawables of the app first and
+then among the drawables of the Android system.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/shared/types.ts#L187"}>
 ##### name {#platformiconandroiddrawableresource-name}
 </ReferenceHeading>
 
@@ -23,9 +30,16 @@ Discriminated by `type: 'drawableResource'`.
 name: string;
 ```
 
-Name of the drawable resource, without the extension or the `@drawable/` prefix.
+Name of the drawable resource, without the file extension.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L127"}>
+**Example:**
+
+For `res/drawable/ic_search.xml`:
+```tsx
+{ type: 'drawableResource', name: 'ic_search' }
+```
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/shared/types.ts#L176"}>
 ##### type {#platformiconandroiddrawableresource-type}
 </ReferenceHeading>
 
@@ -33,6 +47,4 @@ Name of the drawable resource, without the extension or the `@drawable/` prefix.
 type: "drawableResource";
 ```
 
-Discriminant selecting the drawable-resource variant.
-
-</div>
+Kind of the icon.

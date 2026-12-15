@@ -1,15 +1,30 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L433"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L534"}>
 #### StackHeaderToolbarMenuElementOptionsAndroid {#stackheadertoolbarmenuelementoptionsandroid}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Options that can be applied to a toolbar menu element via the
-`updateToolbarMenuElements` command.
+```ts
+interface StackHeaderToolbarMenuElementOptionsAndroid
+  extends Partial<Omit<StackHeaderToolbarMenuItemBaseAndroid, "id">> { … }
+```
 
-**Extends:** `Partial`\<`Omit`\<[`StackHeaderToolbarMenuItemBaseAndroid`](#stackheadertoolbarmenuitembaseandroid), `"id"`\>\>
+```ts
+interface StackHeaderToolbarMenuElementOptionsAndroid
+  extends Partial<Omit<StackHeaderToolbarMenuItemBaseAndroid, "id">> {
+  checked?: boolean;
+  menuTitle?: string;
+}
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L442"}>
+</CollapsibleDeclaration>
+
+Options for updating a toolbar menu element at runtime.
+
+Accepts the fields of [StackHeaderToolbarMenuItemBaseAndroid](#stackheadertoolbarmenuitembaseandroid) except
+[id](#stackheadertoolbarmenuitembaseandroid-id).
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L545"}>
 ##### checked {#stackheadertoolbarmenuelementoptionsandroid-checked}
 </ReferenceHeading>
 
@@ -19,10 +34,10 @@ checked?: boolean;
 
 Sets the checked state of the menu item.
 
-In single-selection groups, setting `checked: true`
-automatically unchecks other group members.
+In single-selection groups, setting `checked: true` automatically unchecks
+other group members.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L450"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L558"}>
 ##### menuTitle {#stackheadertoolbarmenuelementoptionsandroid-menutitle}
 </ReferenceHeading>
 
@@ -33,6 +48,9 @@ menuTitle?: string;
 Sets the header title of a submenu popup.
 
 Only applies to `type: 'menu'` elements. Ignored if the target is a regular
-menu item.
+menu item. Setting it to `undefined` drops the
+[menuTitle](#stackheadertoolbarmenuandroid-menutitle) prop as well,
+leaving the header to fall back to
+[title](#stackheadertoolbarmenuitembaseandroid-title).
 
-</div>
+[type:StackHeaderToolbarMenuItemBaseAndroid]: #stackheadertoolbarmenuitembaseandroid

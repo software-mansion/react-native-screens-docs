@@ -1,26 +1,37 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L40"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L55"}>
 #### StackHeaderMenuOptionsIOS {#stackheadermenuoptionsios}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
+
+```ts
+interface StackHeaderMenuOptionsIOS { … }
+```
+
+```ts
+interface StackHeaderMenuOptionsIOS {
+  title?: string;
+  icon?: StackPlatformIconIOS;
+}
+```
+
+</CollapsibleDeclaration>
 
 Options for updating a submenu at runtime.
 
 Omitted keys preserve current values. Explicit `undefined` resets to default.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L48"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L67"}>
 ##### icon {#stackheadermenuoptionsios-icon}
 </ReferenceHeading>
 
 ```ts
-icon?: PlatformIconIOS;
+icon?: StackPlatformIconIOS;
 ```
 
 New icon for the submenu.
 
-**Type:** [`PlatformIconIOS`](../../../../common-types/index.mdx#platformiconios)
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L44"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L61"}>
 ##### title {#stackheadermenuoptionsios-title}
 </ReferenceHeading>
 
@@ -30,4 +41,4 @@ title?: string;
 
 New title for the submenu.
 
-</div>
+[type:StackPlatformIconIOS]: #stackplatformiconios

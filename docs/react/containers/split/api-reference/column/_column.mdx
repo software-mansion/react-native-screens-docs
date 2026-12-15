@@ -1,12 +1,16 @@
-<ReferenceHeading section platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitScreen.types.ts#L20"}>
-### Column & Inspector {#column}
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitScreen.types.ts#L9"}>
+### Column {#column}
 </ReferenceHeading>
 
-<div className="reference-entry">
+:::warning
 
-**Extends:** `ViewProps`
+This API is experimental. It may change in a breaking way — or be removed entirely — in any release.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitScreen.types.ts#L26"}>
+:::
+
+Accepts React Native's [View props](https://reactnative.dev/docs/view#props).
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitScreen.types.ts#L15"}>
 #### children {#column-children}
 </ReferenceHeading>
 
@@ -14,62 +18,85 @@
 children?: ReactNode;
 ```
 
-Content rendered inside the column.
+Content of the column.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitScreen.types.ts#L35"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitScreen.types.ts#L41"}>
+#### disableStackIntegration {#column-disablestackintegration}
+</ReferenceHeading>
+
+```ts
+disableStackIntegration?: boolean;
+```
+
+Keeps the column a plain one even when its content is a `Stack.Host`.
+
+By default a `Stack.Host` rendered as a direct child of the column is
+integrated with the column. The stack navigates the column, and the header
+of the stack is the navigation bar of the column. The host has to be the
+only child of the column then.
+
+With this prop the stack is nested in the column like any other content.
+Set it when there is a view between the column and the `Stack.Host`, or
+another child next to the host. Without the prop such a `Stack.Host` logs
+an error when it is mounted and is nested in the column in the same way.
+A child added next to an integrated `Stack.Host` later is not supported
+and triggers an assertion in debug builds. A stack rendered inside `Tabs`,
+a sheet or a contained modal is never integrated, so it does not need the
+prop.
+
+The value is read when the column is mounted. Changing it later has no
+effect.
+
+**Default:** `false`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitScreen.types.ts#L50"}>
 #### onDidAppear {#column-ondidappear}
 </ReferenceHeading>
 
 ```ts
-onDidAppear?: SplitScreenEventHandler<EmptyEventPayload>;
+onDidAppear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the column did appear.
+A callback that gets invoked when the current `Split.Column` did appear.
 
 This is called as soon as the transition ends.
 
-**Type:** [`SplitScreenEventHandler`](#splitscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitScreen.types.ts#L44"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitScreen.types.ts#L59"}>
 #### onDidDisappear {#column-ondiddisappear}
 </ReferenceHeading>
 
 ```ts
-onDidDisappear?: SplitScreenEventHandler<EmptyEventPayload>;
+onDidDisappear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the column did disappear.
+A callback that gets invoked when the current `Split.Column` did disappear.
 
 This is called as soon as the transition ends.
 
-**Type:** [`SplitScreenEventHandler`](#splitscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitScreen.types.ts#L53"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitScreen.types.ts#L68"}>
 #### onWillAppear {#column-onwillappear}
 </ReferenceHeading>
 
 ```ts
-onWillAppear?: SplitScreenEventHandler<EmptyEventPayload>;
+onWillAppear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the column will appear.
+A callback that gets invoked when the current `Split.Column` will appear.
 
 This is called as soon as the transition begins.
 
-**Type:** [`SplitScreenEventHandler`](#splitscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitScreen.types.ts#L62"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitScreen.types.ts#L78"}>
 #### onWillDisappear {#column-onwilldisappear}
 </ReferenceHeading>
 
 ```ts
-onWillDisappear?: SplitScreenEventHandler<EmptyEventPayload>;
+onWillDisappear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the column will disappear.
+A callback that gets invoked when the current `Split.Column` will
+disappear.
 
 This is called as soon as the transition begins.
 
-**Type:** [`SplitScreenEventHandler`](#splitscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-</div>
+[type:EmptyEventPayload]: ../../../../common-types/index.mdx#emptyeventpayload
+[type:NativeEventHandler]: ../../../../common-types/index.mdx#nativeeventhandler

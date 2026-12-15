@@ -1,8 +1,6 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.ios.types.ts#L65"}>
+<ReferenceHeading source={"src/components/tabs/host/TabsHost.ios.types.ts#L81"}>
 #### TabBarControllerMode {#tabbarcontrollermode}
 </ReferenceHeading>
-
-<div className="reference-entry">
 
 ```ts
 type TabBarControllerMode = "automatic" | "tabBar" | "tabSidebar";
@@ -10,11 +8,14 @@ type TabBarControllerMode = "automatic" | "tabBar" | "tabSidebar";
 
 Display mode of the tab bar.
 
-The following values are supported:
-- `'automatic'` — the system sets the display mode based on the tab's content.
-- `'tabBar'` — the system displays the content only as a tab bar.
-- `'tabSidebar'` — the tab bar is displayed as a sidebar.
+The following values are currently supported:
+- `'automatic'` — the system sets the display mode based on the tab’s
+  content
+- `'tabBar'` — the system displays the content only as a tab bar
+- `'tabSidebar'` — enables the sidebar; the system displays the sidebar or
+  the tab bar depending on the context (see
+  [UITabBarController.Mode.tabSidebar](https://developer.apple.com/documentation/uikit/uitabbarcontroller/mode-swift.enum/tabsidebar))
 
-**See:** [UITabBarController.Mode](https://developer.apple.com/documentation/uikit/uitabbarcontroller/mode)
+See the official documentation for more details.
 
-</div>
+**See:** [UITabBarController.Mode](https://developer.apple.com/documentation/uikit/uitabbarcontroller/mode-swift.enum)

@@ -1,19 +1,16 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.ios.types.ts#L34"}>
+<ReferenceHeading source={"src/components/tabs/host/TabsHost.ios.types.ts#L39"}>
 #### TabsBottomAccessoryComponentFactory {#tabsbottomaccessorycomponentfactory}
 </ReferenceHeading>
-
-<div className="reference-entry">
 
 ```ts
 type TabsBottomAccessoryComponentFactory = (environment: TabsBottomAccessoryEnvironment) => ReactNode;
 ```
 
-Factory that returns the component rendered as the tab bar's bottom accessory for a given
-environment.
+Function that renders the content of the bottom accessory.
 
 **Parameters:**
 
-- `environment`: [`TabsBottomAccessoryEnvironment`](#tabsbottomaccessoryenvironment) — Layout environment the accessory is rendered into.
+- `environment`: [`TabsBottomAccessoryEnvironment`](#tabsbottomaccessoryenvironment) — Environment the content is rendered for.
 
 **Returns:**
 
@@ -21,4 +18,4 @@ environment.
 
 The element to render as the bottom accessory.
 
-</div>
+[type:TabsBottomAccessoryEnvironment]: #tabsbottomaccessoryenvironment

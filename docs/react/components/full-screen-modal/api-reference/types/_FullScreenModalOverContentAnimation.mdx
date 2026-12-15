@@ -1,0 +1,18 @@
+<ReferenceHeading source={"src/components/modals/full-screen-modal/FullScreenModalOverContent.types.ts#L17"}>
+#### FullScreenModalOverContentAnimation {#fullscreenmodalovercontentanimation}
+</ReferenceHeading>
+
+```ts
+type FullScreenModalOverContentAnimation = "default" | "none" | "coverVertical" | "crossDissolve";
+```
+
+Animation a [FullScreenModalOverContent](#over-content) opens and closes with.
+
+The following values are supported:
+- `'default'` — the UIKit default, `'coverVertical'`.
+- `'none'` — the modal opens and closes without an animation.
+- `'coverVertical'` — the content slides up from the bottom of the screen
+  and slides back down on close.
+- `'crossDissolve'` — the content cross-dissolves.
+
+**See:** [UIModalTransitionStyle](https://developer.apple.com/documentation/uikit/uimodaltransitionstyle)

@@ -1,0 +1,59 @@
+<ReferenceHeading source={"src/components/stack/screen/animation/types.ts#L145"}>
+#### StackScreenAnimationFadeFromEdgePresetRef {#stackscreenanimationfadefromedgepresetref}
+</ReferenceHeading>
+
+<CollapsibleDeclaration>
+
+```ts
+interface StackScreenAnimationFadeFromEdgePresetRef
+  extends StackScreenAnimationTimingOptions { … }
+```
+
+```ts
+interface StackScreenAnimationFadeFromEdgePresetRef
+  extends StackScreenAnimationTimingOptions {
+  type: "preset";
+  name: StackScreenAnimationFadeFromEdgePresetName;
+  distance?: StackScreenAnimationLength;
+}
+```
+
+</CollapsibleDeclaration>
+
+A `fadeFromBottom` or `fadeFromTop` preset with options.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/screen/animation/types.ts#L165"}>
+##### distance {#stackscreenanimationfadefromedgepresetref-distance}
+</ReferenceHeading>
+
+```ts
+distance?: StackScreenAnimationLength;
+```
+
+How far the moving screen rises or falls.
+
+**Default:** `'8%'`
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/screen/animation/types.ts#L158"}>
+##### name {#stackscreenanimationfadefromedgepresetref-name}
+</ReferenceHeading>
+
+```ts
+name: StackScreenAnimationFadeFromEdgePresetName;
+```
+
+Name of the preset.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/screen/animation/types.ts#L152"}>
+##### type {#stackscreenanimationfadefromedgepresetref-type}
+</ReferenceHeading>
+
+```ts
+type: "preset";
+```
+
+Discriminator of the object.
+
+[type:StackScreenAnimationFadeFromEdgePresetName]: #stackscreenanimationfadefromedgepresetname
+[type:StackScreenAnimationLength]: #stackscreenanimationlength
+[type:StackScreenAnimationTimingOptions]: #stackscreenanimationtimingoptions

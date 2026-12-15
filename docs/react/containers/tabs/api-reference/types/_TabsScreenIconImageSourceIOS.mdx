@@ -1,0 +1,40 @@
+<ReferenceHeading source={"src/components/tabs/screen/TabsScreenIcon.types.ts#L54"}>
+#### TabsScreenIconImageSourceIOS {#tabsscreeniconimagesourceios}
+</ReferenceHeading>
+
+<CollapsibleDeclaration>
+
+```ts
+interface TabsScreenIconImageSourceIOS
+  extends PlatformIconShared { … }
+```
+
+```ts
+interface TabsScreenIconImageSourceIOS
+  extends PlatformIconShared {
+  renderingMode?: TabsPlatformIconImageRenderingModeIOS;
+}
+```
+
+</CollapsibleDeclaration>
+
+Tab bar item icon on iOS, loaded from an image source.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreenIcon.types.ts#L66"}>
+##### renderingMode {#tabsscreeniconimagesourceios-renderingmode}
+</ReferenceHeading>
+
+```ts
+renderingMode?: TabsPlatformIconImageRenderingModeIOS;
+```
+
+How the tab bar renders this image.
+
+[icon](#screen-ios-icon) and
+[selectedIcon](#screen-ios-selectedicon) may use different
+values.
+
+**Default:** `'default'`
+
+[type:PlatformIconShared]: ../../../../common-types/index.mdx#platformiconshared
+[type:TabsPlatformIconImageRenderingModeIOS]: #tabsplatformiconimagerenderingmodeios

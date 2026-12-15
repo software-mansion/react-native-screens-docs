@@ -2,9 +2,52 @@ import Anchor from '@theme/MDXComponents/A';
 
 <Anchor id="header-config-ios" />
 
-<div className="reference-entry reference-entry--continued">
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L778"}>
+#### ios.backButtonDisplayMode {#header-config-ios-backbuttondisplaymode}
+</ReferenceHeading>
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L340"}>
+```ts
+backButtonDisplayMode?: StackHeaderBackButtonDisplayModeIOS;
+```
+
+Controls how the back button title is displayed.
+
+**Default:** `'default'`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L792"}>
+#### ios.backButtonMenuEnabled {#header-config-ios-backbuttonmenuenabled}
+</ReferenceHeading>
+
+```ts
+backButtonMenuEnabled?: boolean;
+```
+
+Whether the back button shows the navigation history menu.
+
+Configured on the screen whose back button it applies to (the screen that
+is pushed on top). When `false`, the navigation history menu is not shown
+on either of the gestures that normally open it: long-pressing the back
+button and secondary-clicking it (trackpad / mouse right click); tapping
+it still pops the screen.
+
+**Default:** `true`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L771"}>
+#### ios.backButtonTitle {#header-config-ios-backbuttontitle}
+</ReferenceHeading>
+
+```ts
+backButtonTitle?: string;
+```
+
+Title displayed next to the back button on this screen.
+
+Configured on the screen whose back button it applies to (the screen that
+is pushed on top).
+
+**Default:** The system derives the back title from the previous screen's [title](#header-config-title).
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L880"}>
 #### ios.largeSubtitle {#header-config-ios-largesubtitle}
 </ReferenceHeading>
 
@@ -14,11 +57,12 @@ largeSubtitle?: string;
 
 Large subtitle text, displayed when `largeTitleEnabled = true`.
 
-When ScrollView is present on the screen, large header is displayed only when
-fully scrolled to top, otherwise it collapses to regular header. If `largeSubititle` is not defined,
-it falls back to regular subtitle.
+When ScrollView is present on the screen, large header is displayed only
+when fully scrolled to top, otherwise it collapses to regular header.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L346"}>
+**Default:** The regular subtitle is used.
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L890"}>
 #### ios.largeSubtitleItem {#header-config-ios-largesubtitleitem}
 </ReferenceHeading>
 
@@ -26,11 +70,12 @@ it falls back to regular subtitle.
 largeSubtitleItem?: StackHeaderTitleCustomItemIOS;
 ```
 
-Custom item to display as a subtitle for large header. Takes precedence over largeSubtitle text.
+Custom item to display as a subtitle for large header.
 
-**Type:** [`StackHeaderTitleCustomItemIOS`](#stackheadertitlecustomitemios)
+Takes precedence over
+[largeSubtitle](#header-config-ios-largesubtitle) text.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L323"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L861"}>
 #### ios.largeTitle {#header-config-ios-largetitle}
 </ReferenceHeading>
 
@@ -40,11 +85,12 @@ largeTitle?: string;
 
 Large title text, displayed when `largeTitleEnabled = true`.
 
-When ScrollView is present on the screen, large header is displayed only when
-fully scrolled to top, otherwise it collapses to regular header. If `largeTitle` is not defined,
-it falls back to regular title.
+When ScrollView is present on the screen, large header is displayed only
+when fully scrolled to top, otherwise it collapses to regular header.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L329"}>
+**Default:** The regular title is used.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L869"}>
 #### ios.largeTitleEnabled {#header-config-ios-largetitleenabled}
 </ReferenceHeading>
 
@@ -52,9 +98,12 @@ it falls back to regular title.
 largeTitleEnabled?: boolean;
 ```
 
-Specifies if the header should display the large title. It collapses to a regular header when scrolling.
+Specifies if the header should display the large title. It collapses to a
+regular header when scrolling.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L281"}>
+**Default:** `false`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L816"}>
 #### ios.leadingItems {#header-config-ios-leadingitems}
 </ReferenceHeading>
 
@@ -64,15 +113,120 @@ leadingItems?: StackHeaderItemIOS[];
 
 A list of items placed starting from the leading edge.
 
-Items are placed next to the back button, if present. If there
-is not enough space to fit all leading items at once, they are all moved to
-overflow menu. This differs from trailing items, which are moved one by one.
+Items are placed next to the back button, if present. If there is not
+enough space to fit all leading items at once, they are all moved to the
+overflow menu. This differs from trailing items, which are moved one by
+one.
 
-Note: Custom items are not put into the overflow menu, but are removed entirely.
+:::note
 
-**Type:** [`StackHeaderItemIOS[]`](#stackheaderitemios)
+Custom items are not put into the overflow menu, but are removed entirely.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L268"}>
+:::
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"27"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L911"}>
+#### ios.minimizationBehavior {#header-config-ios-minimizationbehavior}
+</ReferenceHeading>
+
+```ts
+minimizationBehavior?: StackHeaderMinimizationBehaviorIOS;
+```
+
+Controls when the navigation bar minimizes in response to scrolling.
+
+When the navigation bar minimizes, an integrated top tab bar minimizes as
+well.
+
+**Default:** `'automatic'`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L900"}>
+#### ios.prompt {#header-config-ios-prompt}
+</ReferenceHeading>
+
+```ts
+prompt?: string;
+```
+
+A single line of text displayed at the top of the navigation bar,
+above the title.
+
+Setting this prop increases the height of the navigation bar.
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"27"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L923"}>
+#### ios.restorationBehavior {#header-config-ios-restorationbehavior}
+</ReferenceHeading>
+
+```ts
+restorationBehavior?: StackHeaderRestorationBehaviorIOS;
+```
+
+Controls when a minimized navigation bar restores.
+
+Currently honored only together with
+`minimizationBehavior: 'onScrollDown'`. With other minimization behaviors,
+the system falls back to `'automatic'`.
+
+**Default:** `'automatic'`
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"27"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L931"}>
+#### ios.safeAreaAdjustment {#header-config-ios-safeareaadjustment}
+</ReferenceHeading>
+
+```ts
+safeAreaAdjustment?: StackHeaderSafeAreaAdjustmentIOS;
+```
+
+Controls whether the safe area adjusts while the navigation bar
+minimizes.
+
+**Default:** `'automatic'`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L963"}>
+#### ios.scrollEdgeAppearance {#header-config-ios-scrolledgeappearance}
+</ReferenceHeading>
+
+```ts
+scrollEdgeAppearance?: StackHeaderAppearanceIOS;
+```
+
+Appearance of the header when the edge of scrollable content
+is aligned with the edge of the header.
+
+When set, it becomes a standalone definition. Whether set or derived, it
+keeps transparent background by default (`iOS < 18`).
+
+:::info
+
+Native platform limitation: on iOS 26, header items resolve the `button` /
+`prominentButton` attributes once, from whichever appearance is in effect
+at the moment the items are attached to the navigation bar, and do not
+update on property changes or scroll edge transitions.
+
+:::
+
+**Default:** The configuration is derived from [standardAppearance](#header-config-ios-standardappearance).
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L944"}>
+#### ios.standardAppearance {#header-config-ios-standardappearance}
+</ReferenceHeading>
+
+```ts
+standardAppearance?: StackHeaderAppearanceIOS;
+```
+
+Appearance of the header when the edge of scrollable content
+is not aligned with the edge of the header.
+
+:::info
+
+Native platform limitation: on iOS 26, header items resolve the `button` /
+`prominentButton` attributes once, from whichever appearance is in effect
+at the moment the items are attached to the navigation bar, and do not
+update on property changes or scroll edge transitions.
+
+:::
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L801"}>
 #### ios.subtitleItem {#header-config-ios-subtitleitem}
 </ReferenceHeading>
 
@@ -84,9 +238,7 @@ Custom item to display as a subtitle.
 
 Takes precedence over subtitle text.
 
-**Type:** [`StackHeaderTitleCustomItemIOS`](#stackheadertitlecustomitemios)
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L290"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L825"}>
 #### ios.titleItem {#header-config-ios-titleitem}
 </ReferenceHeading>
 
@@ -98,9 +250,7 @@ Custom item to display as a title.
 
 Takes precedence over title text.
 
-**Type:** [`StackHeaderTitleCustomItemIOS`](#stackheadertitlecustomitemios)
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"16"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L301"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"16"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L837"}>
 #### ios.titleMenu {#header-config-ios-titlemenu}
 </ReferenceHeading>
 
@@ -111,12 +261,11 @@ titleMenu?: StackHeaderMenuIOS;
 Menu definition for the title context menu.
 
 Configures a dropdown menu attached to the navigation bar title area.
-Works independently of [titleItem](#header-config-ios-titleitem); the menu appears for both
-plain text and custom view title.
+Works independently of
+[titleItem](#header-config-ios-titleitem); the menu appears
+for both plain text and custom view title.
 
-**Type:** [`StackHeaderMenuIOS`](#stackheadermenuios)
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L312"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L850"}>
 #### ios.trailingItems {#header-config-ios-trailingitems}
 </ReferenceHeading>
 
@@ -126,10 +275,20 @@ trailingItems?: StackHeaderItemIOS[];
 
 A list of items placed starting from the trailing edge.
 
-If there is not enough space to fit some items, they are moved to the overflow menu, one by one.
+If there is not enough space to fit some items, they are moved to the
+overflow menu, one by one.
 
-Note: Custom items are not put into the overflow menu, but are removed entirely.
+:::note
 
-**Type:** [`StackHeaderItemIOS[]`](#stackheaderitemios)
+Custom items are not put into the overflow menu, but are removed entirely.
 
-</div>
+:::
+
+[type:StackHeaderAppearanceIOS]: #stackheaderappearanceios
+[type:StackHeaderBackButtonDisplayModeIOS]: #stackheaderbackbuttondisplaymodeios
+[type:StackHeaderItemIOS]: #stackheaderitemios
+[type:StackHeaderMenuIOS]: #stackheadermenuios
+[type:StackHeaderMinimizationBehaviorIOS]: #stackheaderminimizationbehaviorios
+[type:StackHeaderRestorationBehaviorIOS]: #stackheaderrestorationbehaviorios
+[type:StackHeaderSafeAreaAdjustmentIOS]: #stackheadersafeareaadjustmentios
+[type:StackHeaderTitleCustomItemIOS]: #stackheadertitlecustomitemios

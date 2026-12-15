@@ -1,12 +1,32 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L58"}>
+<ReferenceHeading source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L56"}>
 #### TabsScreenAppearanceIOS {#tabsscreenappearanceios}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-iOS tab bar appearance configuration for a [Tabs.Screen](#screen).
+```ts
+interface TabsScreenAppearanceIOS { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L86"}>
+```ts
+interface TabsScreenAppearanceIOS {
+  stacked?: TabsScreenItemAppearanceIOS;
+  inline?: TabsScreenItemAppearanceIOS;
+  compactInline?: TabsScreenItemAppearanceIOS;
+  tabBarBackgroundColor?: ColorValue;
+  tabBarBlurEffect?: TabsBlurEffect;
+  tabBarShadowColor?: ColorValue;
+}
+```
+
+</CollapsibleDeclaration>
+
+Appearance of the tab bar and of its items in each layout.
+
+Allows to customize the appearance depending on the tab bar item layout
+(stacked, inline, compact inline) and state (normal, selected, focused).
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L97"}>
 ##### compactInline {#tabsscreenappearanceios-compactinline}
 </ReferenceHeading>
 
@@ -14,16 +34,19 @@ iOS tab bar appearance configuration for a [Tabs.Screen](#screen).
 compactInline?: TabsScreenItemAppearanceIOS;
 ```
 
-Specifies the appearance of tab bar items when they are in compact inline layout.
+Specifies the appearance of tab bar items when they are in compact inline
+layout.
 
 Tab bar items in compact inline layout have the icon next to the title.
-Compact inline layout is used in compact-width environments, e.g. in landscape orientation on the iPhone 16 Pro.
+Compact inline layout is used in compact-width environments, e.g. in
+landscape orientation on the iPhone 16 Pro.
 
-**Type:** [`TabsScreenItemAppearanceIOS`](#tabsscreenitemappearanceios)
+Size classes for iOS and iPadOS devices are described in Apple's Human
+Interface Guidelines.
 
-**See:** [HIG: Device size classes](https://developer.apple.com/design/human-interface-guidelines/layout#iOS-iPadOS-device-size-classes)
+**See:** [HIG: Size classes](https://developer.apple.com/design/human-interface-guidelines/layout#Size-classes)
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L76"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L81"}>
 ##### inline {#tabsscreenappearanceios-inline}
 </ReferenceHeading>
 
@@ -34,13 +57,15 @@ inline?: TabsScreenItemAppearanceIOS;
 Specifies the appearance of tab bar items when they are in inline layout.
 
 Tab bar items in inline layout have the icon next to the title.
-Inline layout is used in regular-width environments, e.g. in landscape orientation on the iPhone 16 Pro Max.
+Inline layout is used in regular-width environments, e.g. in landscape
+orientation on the iPhone 16 Pro Max.
 
-**Type:** [`TabsScreenItemAppearanceIOS`](#tabsscreenitemappearanceios)
+Size classes for iOS and iPadOS devices are described in Apple's Human
+Interface Guidelines.
 
-**See:** [HIG: Device size classes](https://developer.apple.com/design/human-interface-guidelines/layout#iOS-iPadOS-device-size-classes)
+**See:** [HIG: Size classes](https://developer.apple.com/design/human-interface-guidelines/layout#Size-classes)
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L66"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L66"}>
 ##### stacked {#tabsscreenappearanceios-stacked}
 </ReferenceHeading>
 
@@ -53,9 +78,7 @@ Specifies the appearance of tab bar items when they are in stacked layout.
 Tab bar items in stacked layout have the icon above the title.
 Stacked layout is used e.g. on the iPhone in portrait orientation.
 
-**Type:** [`TabsScreenItemAppearanceIOS`](#tabsscreenitemappearanceios)
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L91"}>
+<ReferenceHeading platforms={[{"platform":"ios","to":"18"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L104"}>
 ##### tabBarBackgroundColor {#tabsscreenappearanceios-tabbarbackgroundcolor}
 </ReferenceHeading>
 
@@ -63,25 +86,27 @@ Stacked layout is used e.g. on the iPhone in portrait orientation.
 tabBarBackgroundColor?: ColorValue;
 ```
 
-Specifies the background color for the entire tab bar when tab screen is selected.
+Specifies the background color for the entire tab bar when tab screen is
+selected.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L100"}>
+<ReferenceHeading platforms={[{"platform":"ios","to":"18"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L117"}>
 ##### tabBarBlurEffect {#tabsscreenappearanceios-tabbarblureffect}
 </ReferenceHeading>
 
 ```ts
-tabBarBlurEffect?: TabsScreenBlurEffect;
+tabBarBlurEffect?: TabsBlurEffect;
 ```
 
-Specifies the blur effect applied to the tab bar when tab screen is selected.
+Specifies the blur effect applied to the tab bar when tab screen is
+selected.
 
-Works with backgroundColor's alpha \< 1.
-
-**Type:** [`TabsScreenBlurEffect`](#tabsscreenblureffect)
+Works with
+[tabBarBackgroundColor](#tabsscreenappearanceios-tabbarbackgroundcolor)'s
+alpha `< 1`.
 
 **Default:** `'systemDefault'`
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L104"}>
+<ReferenceHeading platforms={[{"platform":"ios","to":"18"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L123"}>
 ##### tabBarShadowColor {#tabsscreenappearanceios-tabbarshadowcolor}
 </ReferenceHeading>
 
@@ -91,4 +116,6 @@ tabBarShadowColor?: ColorValue;
 
 Specifies the shadow color for the tab bar when tab screen is selected.
 
-</div>
+[type:ColorValue]: https://reactnative.dev/docs/colors
+[type:TabsBlurEffect]: #tabsblureffect
+[type:TabsScreenItemAppearanceIOS]: #tabsscreenitemappearanceios

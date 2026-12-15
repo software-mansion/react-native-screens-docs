@@ -1,25 +1,26 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L110"}>
+<ReferenceHeading source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L129"}>
 #### TabsScreenItemAppearanceIOS {#tabsscreenitemappearanceios}
 </ReferenceHeading>
 
-<div className="reference-entry">
-
-Per-state iOS tab bar item appearance.
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L130"}>
-##### disabled {#tabsscreenitemappearanceios-disabled}
-</ReferenceHeading>
+<CollapsibleDeclaration>
 
 ```ts
-disabled?: TabsScreenItemStateAppearanceIOS;
+interface TabsScreenItemAppearanceIOS { … }
 ```
 
-Defines appearance for tab bar items when they are disabled.
-The appearance is determined by the configuration of the currently selected tab.
+```ts
+interface TabsScreenItemAppearanceIOS {
+  normal?: TabsScreenItemStateAppearanceIOS;
+  selected?: TabsScreenItemStateAppearanceIOS;
+  focused?: TabsScreenItemStateAppearanceIOS;
+}
+```
 
-**Type:** [`TabsScreenItemStateAppearanceIOS`](#tabsscreenitemstateappearanceios)
+</CollapsibleDeclaration>
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L125"}>
+Appearance of tab bar items in each state.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L160"}>
 ##### focused {#tabsscreenitemappearanceios-focused}
 </ReferenceHeading>
 
@@ -28,11 +29,11 @@ focused?: TabsScreenItemStateAppearanceIOS;
 ```
 
 Defines appearance for a tab bar item when it receives focus.
-The appearance is determined by the configuration of the currently selected tab.
 
-**Type:** [`TabsScreenItemStateAppearanceIOS`](#tabsscreenitemstateappearanceios)
+The appearance is determined by the configuration of the currently
+selected tab.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L115"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L140"}>
 ##### normal {#tabsscreenitemappearanceios-normal}
 </ReferenceHeading>
 
@@ -40,12 +41,13 @@ The appearance is determined by the configuration of the currently selected tab.
 normal?: TabsScreenItemStateAppearanceIOS;
 ```
 
-Defines appearance for all tab bar items which are in their enabled, unselected and unfocused state.
-The color scheme is determined by the configuration of the currently selected tab.
+Defines appearance for all tab bar items which are in their unselected and
+unfocused state.
 
-**Type:** [`TabsScreenItemStateAppearanceIOS`](#tabsscreenitemstateappearanceios)
+The appearance is determined by the configuration of the currently
+selected tab.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L120"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L150"}>
 ##### selected {#tabsscreenitemappearanceios-selected}
 </ReferenceHeading>
 
@@ -54,8 +56,8 @@ selected?: TabsScreenItemStateAppearanceIOS;
 ```
 
 Defines appearance for the tab bar item that is currently active.
-The appearance is determined by the configuration of the currently selected tab itself.
 
-**Type:** [`TabsScreenItemStateAppearanceIOS`](#tabsscreenitemstateappearanceios)
+The appearance is determined by the configuration of the currently
+selected tab itself.
 
-</div>
+[type:TabsScreenItemStateAppearanceIOS]: #tabsscreenitemstateappearanceios

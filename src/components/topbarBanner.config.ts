@@ -1,8 +1,9 @@
 import type { BannerZone } from '@swmansion/t-rex-ui';
+import site from '../../site.json';
 
 export const TOP_BAR_BANNER = {
   rotateIntervalMs: 4000,
-  hiddenPaths: ['/react-native-screens/docs'] as string[],
+  hiddenPaths: [`${site.baseUrl}docs`],
   zones: [
     {
       zoneId: 'react-native-screens-topbar-1',

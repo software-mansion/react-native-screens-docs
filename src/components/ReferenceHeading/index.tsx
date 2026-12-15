@@ -1,4 +1,6 @@
 import React from 'react';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import { useDocsVersion } from '@docusaurus/plugin-content-docs/client';
 import styles from './styles.module.css';
 
 // The entries the API reference generator writes; Babel drops the type-only import.
@@ -10,7 +12,11 @@ import type {
 type ReferenceHeadingProps = {
   children: React.ReactNode;
   platforms?: PlatformEntry[];
-  /** The declaration in the library repository, at its line. */
+  /**
+   * The declaration's path in the library and its line, `src/…#L12`; the link opens it at the
+   * library commit the page's version is generated from, so the line matches the code the
+   * reference describes.
+   */
   source?: string;
   /** A component's section, as opposed to a type or a member: `reference-heading--section`. */
   section?: boolean;
@@ -25,10 +31,12 @@ const PLATFORM_LABELS: Record<TagPlatform, string> = {
   windows: 'Windows',
 };
 
-/** `≥ 13` from the first version alone, `13–18` with the last one too. */
+/** `≥ 18` from the first version alone, `≤ 18` from the last one alone, `16–18` from both. */
 function versions({ from, to }: PlatformEntry): string | undefined {
-  if (!from) return undefined;
-  return to ? `${from}–${to}` : `≥ ${from}`;
+  if (from && to) return `${from}–${to}`;
+  if (from) return `≥ ${from}`;
+  if (to) return `≤ ${to}`;
+  return undefined;
 }
 
 function PlatformChip(entry: PlatformEntry) {
@@ -41,8 +49,19 @@ function PlatformChip(entry: PlatformEntry) {
   );
 }
 
+type Lock = { repository: string; commit: string };
+
+/** The `api-reference.lock.json` of the version the page belongs to (docusaurus.config.js). */
+function useVersionLock(): Lock {
+  const { version } = useDocsVersion();
+  const { customFields } = useDocusaurusContext().siteConfig;
+  return (customFields.apiReferenceLocks as Record<string, Lock>)[version];
+}
+
 /** `</>`: a link to the declaration, opened in a new tab. */
-function SourceLink({ href }: { href: string }) {
+function SourceLink({ source }: { source: string }) {
+  const lock = useVersionLock();
+  const href = `${lock.repository}/blob/${lock.commit}/${source}`;
   return (
     <a
       className={styles.source}
@@ -70,11 +89,11 @@ function SourceLink({ href }: { href: string }) {
 
 /**
  * A heading in a generated API reference — a component section, a type, or a prop, field or
- * method — followed by a chip for each platform of its `@platform` tag
- * (`android >= 21` → **Android** ≥ 21, `ios 13 - 18` → **iOS** 13–18), in the tag's order, and
- * a link to its declaration in the library repository. The heading stays a Markdown heading,
- * so its anchor and the table of contents keep working. Registered as an MDX component
- * (src/theme/MDXComponents.js).
+ * method — followed by a chip for each platform of its `@platform` tag (`android >= 33` →
+ * **Android** ≥ 33, `ios <= 18` → **iOS** ≤ 18, `ios 16 - 18` → **iOS** 16–18), in the tag's
+ * order, and a link to its declaration in the library repository. The heading stays a
+ * Markdown heading, so its anchor and the table of contents keep working. Registered as an MDX
+ * component (src/theme/MDXComponents.js).
  */
 export default function ReferenceHeading({
   children,
@@ -91,7 +110,7 @@ export default function ReferenceHeading({
       {platforms.map(entry => (
         <PlatformChip key={entry.platform} {...entry} />
       ))}
-      {source && <SourceLink href={source} />}
+      {source && <SourceLink source={source} />}
     </div>
   );
 }

@@ -1,12 +1,31 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L136"}>
+<ReferenceHeading source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L188"}>
 #### TabsScreenItemStateAppearanceIOS {#tabsscreenitemstateappearanceios}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Appearance of an iOS tab bar item in a single state.
+```ts
+interface TabsScreenItemStateAppearanceIOS { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L194"}>
+```ts
+interface TabsScreenItemStateAppearanceIOS {
+  tabBarItemTitleFontFamily?: string;
+  tabBarItemTitleFontSize?: number;
+  tabBarItemTitleFontWeight?: TextStyle['fontWeight'];
+  tabBarItemTitleFontStyle?: "normal" | "italic";
+  tabBarItemTitleFontColor?: ColorValue;
+  tabBarItemTitlePositionAdjustment?: TabsScreenItemTitlePositionAdjustmentIOS;
+  tabBarItemIconColor?: ColorValue;
+  tabBarItemBadgeBackgroundColor?: ColorValue;
+}
+```
+
+</CollapsibleDeclaration>
+
+Appearance of tab bar items in one state.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L266"}>
 ##### tabBarItemBadgeBackgroundColor {#tabsscreenitemstateappearanceios-tabbaritembadgebackgroundcolor}
 </ReferenceHeading>
 
@@ -14,10 +33,10 @@ Appearance of an iOS tab bar item in a single state.
 tabBarItemBadgeBackgroundColor?: ColorValue;
 ```
 
-Specifies the background color of badges for each tab bar item
-when tab screen is selected.
+Specifies the background color of badges for each tab bar item when tab
+screen is selected.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L189"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L259"}>
 ##### tabBarItemIconColor {#tabsscreenitemstateappearanceios-tabbaritemiconcolor}
 </ReferenceHeading>
 
@@ -25,18 +44,23 @@ when tab screen is selected.
 tabBarItemIconColor?: ColorValue;
 ```
 
-Specifies the icon color for each tab bar item when tab screen
-is selected.
+Specifies the icon color for each tab bar item when tab screen is selected.
 
 This also impacts the title text color.
+
+Is overridden by
+[tabBarItemTitleFontColor](#tabsscreenitemstateappearanceios-tabbaritemtitlefontcolor)
+(for title text color).
+Overrides [ios.tabBarTintColor](#host-ios-tabbartintcolor).
+
+:::info
 
 Starting from iOS 26, it only applies to selected tab bar item. Other items
 adopt a dark or light appearance depending on the theme of the tab bar.
 
-Is overridden by `tabBarItemTitleFontColor` (for title text color).
-Overrides `tabBarTintColor`.
+:::
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L164"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L228"}>
 ##### tabBarItemTitleFontColor {#tabsscreenitemstateappearanceios-tabbaritemtitlefontcolor}
 </ReferenceHeading>
 
@@ -44,12 +68,14 @@ Overrides `tabBarTintColor`.
 tabBarItemTitleFontColor?: ColorValue;
 ```
 
-Specifies the font color used for the title of each tab bar item
-when tab screen is selected.
+Specifies the font color used for the title of each tab bar item when tab
+screen is selected.
 
-Overrides the color defined in `tabBarTintColor` and `tabBarItemIconColor`.
+Overrides the color defined in
+[ios.tabBarTintColor](#host-ios-tabbartintcolor) and
+[tabBarItemIconColor](#tabsscreenitemstateappearanceios-tabbaritemiconcolor).
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L141"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L195"}>
 ##### tabBarItemTitleFontFamily {#tabsscreenitemstateappearanceios-tabbaritemtitlefontfamily}
 </ReferenceHeading>
 
@@ -57,10 +83,10 @@ Overrides the color defined in `tabBarTintColor` and `tabBarItemIconColor`.
 tabBarItemTitleFontFamily?: string;
 ```
 
-Specifies the font family used for the title of each tab bar item
-when tab screen is selected.
+Specifies the font family used for the title of each tab bar item when
+tab screen is selected.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L146"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L202"}>
 ##### tabBarItemTitleFontSize {#tabsscreenitemstateappearanceios-tabbaritemtitlefontsize}
 </ReferenceHeading>
 
@@ -68,10 +94,10 @@ when tab screen is selected.
 tabBarItemTitleFontSize?: number;
 ```
 
-Specifies the font size used for the title of each tab bar item
-when tab screen is selected.
+Specifies the font size used for the title of each tab bar item when tab
+screen is selected.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L156"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L216"}>
 ##### tabBarItemTitleFontStyle {#tabsscreenitemstateappearanceios-tabbaritemtitlefontstyle}
 </ReferenceHeading>
 
@@ -79,10 +105,10 @@ when tab screen is selected.
 tabBarItemTitleFontStyle?: "normal" | "italic";
 ```
 
-Specifies the font style used for the title of each tab bar item
-when tab screen is selected.
+Specifies the font style used for the title of each tab bar item when tab
+screen is selected.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L151"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L209"}>
 ##### tabBarItemTitleFontWeight {#tabsscreenitemstateappearanceios-tabbaritemtitlefontweight}
 </ReferenceHeading>
 
@@ -90,10 +116,10 @@ when tab screen is selected.
 tabBarItemTitleFontWeight?: TextStyle['fontWeight'];
 ```
 
-Specifies the font weight used for the title of each tab bar item
-when tab screen is selected.
+Specifies the font weight used for the title of each tab bar item when
+tab screen is selected.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L173"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L239"}>
 ##### tabBarItemTitlePositionAdjustment {#tabsscreenitemstateappearanceios-tabbaritemtitlepositionadjustment}
 </ReferenceHeading>
 
@@ -101,12 +127,12 @@ when tab screen is selected.
 tabBarItemTitlePositionAdjustment?: TabsScreenItemTitlePositionAdjustmentIOS;
 ```
 
-Specifies the title offset for each tab bar item when tab screen
-is selected.
+Specifies the title offset for each tab bar item when tab screen is
+selected.
 
 Depending on the iOS version and the device's interface orientation,
 this setting may affect the alignment of the text, badge and icon.
 
-**Type:** [`TabsScreenItemTitlePositionAdjustmentIOS`](#tabsscreenitemtitlepositionadjustmentios)
-
-</div>
+[type:ColorValue]: https://reactnative.dev/docs/colors
+[type:TabsScreenItemTitlePositionAdjustmentIOS]: #tabsscreenitemtitlepositionadjustmentios
+[type:TextStyle]: https://reactnative.dev/docs/text-style-props

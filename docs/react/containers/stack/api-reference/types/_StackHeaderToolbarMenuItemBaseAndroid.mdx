@@ -1,12 +1,36 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L149"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L176"}>
 #### StackHeaderToolbarMenuItemBaseAndroid {#stackheadertoolbarmenuitembaseandroid}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Base fields shared by toolbar menu items and submenus.
+```ts
+interface StackHeaderToolbarMenuItemBaseAndroid { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L197"}>
+```ts
+interface StackHeaderToolbarMenuItemBaseAndroid {
+  id: string;
+  title?: string;
+  titleCondensed?: string;
+  tooltipText?: string;
+  accessibilityLabel?: string;
+  hidden?: boolean;
+  disabled?: boolean;
+  showAsAction?: StackHeaderToolbarMenuItemShowAsActionAndroid;
+  icon?: StackPlatformIconAndroid;
+  iconTintColorNormal?: ColorValue;
+  iconTintColorPressed?: ColorValue;
+  iconTintColorFocused?: ColorValue;
+  iconTintColorDisabled?: ColorValue;
+}
+```
+
+</CollapsibleDeclaration>
+
+Fields shared by the items and the submenus of the toolbar menu.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L225"}>
 ##### accessibilityLabel {#stackheadertoolbarmenuitembaseandroid-accessibilitylabel}
 </ReferenceHeading>
 
@@ -14,18 +38,19 @@ Base fields shared by toolbar menu items and submenus.
 accessibilityLabel?: string;
 ```
 
-Sets the accessibility label (content description) for the menu
-element.
+Sets the accessibility label (content description) for the menu element.
 
-When `undefined`, Android uses the `title` for the accessibility label when
-the item is placed in the toolbar. There is no default accessibility label
-for items inside overflow menu/submenus.
+:::info
 
 Due to native platform limitations, it's not possible to provide `testID`
 for menu items inside overflow menu/submenus. If possible, use
 `accessibilityLabel` instead.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L209"}>
+:::
+
+**Default:** Android uses the `title` for the accessibility label when the item is placed in the toolbar. There is no default accessibility label for items inside overflow menu/submenus.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L239"}>
 ##### disabled {#stackheadertoolbarmenuitembaseandroid-disabled}
 </ReferenceHeading>
 
@@ -37,7 +62,7 @@ Specifies if the menu element should be disabled.
 
 **Default:** `false`
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L203"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L232"}>
 ##### hidden {#stackheadertoolbarmenuitembaseandroid-hidden}
 </ReferenceHeading>
 
@@ -49,25 +74,24 @@ Specifies if the menu element should be hidden.
 
 **Default:** `false`
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L236"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L270"}>
 ##### icon {#stackheadertoolbarmenuitembaseandroid-icon}
 </ReferenceHeading>
 
 ```ts
-icon?: PlatformIconAndroid;
+icon?: StackPlatformIconAndroid;
 ```
 
 Specifies the icon for the menu element.
 
-Note that `'imageSource'` doesn't support SVGs on Android; use `'drawableResource'`,
-which requires adding a drawable to resources via Android Studio.
+The icon will be visible only if the menu element is shown in the Toolbar.
 
-The icon will be visible only if the menu element is shown in the
-Toolbar.
+An icon set via the
+[updateToolbarMenuElements](#header-config-commands-android-updatetoolbarmenuelements)
+view command takes precedence over this one until the next
+[toolbarMenu](#header-config-android-toolbarmenu) change.
 
-**Type:** [`PlatformIconAndroid`](../../../../common-types/index.mdx#platformiconandroid)
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L270"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L310"}>
 ##### iconTintColorDisabled {#stackheadertoolbarmenuitembaseandroid-icontintcolordisabled}
 </ReferenceHeading>
 
@@ -75,14 +99,18 @@ Toolbar.
 iconTintColorDisabled?: ColorValue;
 ```
 
-Specifies the tint color to apply to the menu element icon when
-it is disabled.
+Specifies the tint color to apply to the menu element icon when it is
+disabled.
+
+:::info
 
 Due to native platform limitations, if you set this prop, you should also
-provide `iconTintColorNormal`. Otherwise, the icon will become
-transparent when the item is not disabled.
+provide `iconTintColorNormal`. Otherwise, the icon will become transparent
+when the item is not disabled.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L260"}>
+:::
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L298"}>
 ##### iconTintColorFocused {#stackheadertoolbarmenuitembaseandroid-icontintcolorfocused}
 </ReferenceHeading>
 
@@ -90,14 +118,17 @@ transparent when the item is not disabled.
 iconTintColorFocused?: ColorValue;
 ```
 
-Specifies the tint color to apply to the menu element icon when
-it is focused (e.g. by keyboard navigation).
+Specifies the tint color to apply to the menu element icon when it is
+focused (e.g. by keyboard navigation).
+
+:::info
 
 Due to native platform limitations, if you set this prop, you must also
-provide `iconTintColorNormal`. Otherwise, the icon will become
-transparent.
+provide `iconTintColorNormal`. Otherwise, the icon will become transparent.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L240"}>
+:::
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L276"}>
 ##### iconTintColorNormal {#stackheadertoolbarmenuitembaseandroid-icontintcolornormal}
 </ReferenceHeading>
 
@@ -107,7 +138,7 @@ iconTintColorNormal?: ColorValue;
 
 Specifies the tint color to apply to the menu element icon.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L250"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L287"}>
 ##### iconTintColorPressed {#stackheadertoolbarmenuitembaseandroid-icontintcolorpressed}
 </ReferenceHeading>
 
@@ -115,14 +146,17 @@ Specifies the tint color to apply to the menu element icon.
 iconTintColorPressed?: ColorValue;
 ```
 
-Specifies the tint color to apply to the menu element icon when
-it is pressed.
+Specifies the tint color to apply to the menu element icon when it is
+pressed.
+
+:::info
 
 Due to native platform limitations, if you set this prop, you must also
-provide `iconTintColorNormal`. Otherwise, the icon will become
-transparent.
+provide `iconTintColorNormal`. Otherwise, the icon will become transparent.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L153"}>
+:::
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L182"}>
 ##### id {#stackheadertoolbarmenuitembaseandroid-id}
 </ReferenceHeading>
 
@@ -132,7 +166,7 @@ id: string;
 
 Unique identifier of the menu element.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L225"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L256"}>
 ##### showAsAction {#stackheadertoolbarmenuitembaseandroid-showasaction}
 </ReferenceHeading>
 
@@ -140,22 +174,23 @@ Unique identifier of the menu element.
 showAsAction?: StackHeaderToolbarMenuItemShowAsActionAndroid;
 ```
 
-Specifies whether the element should be displayed as a button in
-the Toolbar.
+Specifies whether the element should be displayed as a button in the
+Toolbar.
 
-This prop only affects top-level menu elements. Items inside
-submenus are always displayed in the popup and ignore this
-setting.
+This prop only affects top-level menu elements. Items inside submenus are
+always displayed in the popup and ignore this setting.
 
-Due to native limitations, the width limit for the `'ifRoom'`
-options is determined during the initial render and will not
-adapt to subsequent layout or orientation changes.
+:::info
 
-**Type:** [`StackHeaderToolbarMenuItemShowAsActionAndroid`](#stackheadertoolbarmenuitemshowasactionandroid)
+Due to native limitations, the width limit for the `'ifRoom'` and
+`'ifRoomWithText'` options is determined during the initial render and will
+not adapt to subsequent layout or orientation changes.
+
+:::
 
 **Default:** `'never'`
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L164"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L188"}>
 ##### title {#stackheadertoolbarmenuitembaseandroid-title}
 </ReferenceHeading>
 
@@ -165,13 +200,7 @@ title?: string;
 
 Title of the menu element.
 
-If `title` is changed for the element of type `'menu'` by using the
-`updateToolbarMenuElements` view command, the menu title (`menuTitle`)
-will also be changed to the new title (unless the new title is set to
-`undefined`). In order to keep the custom menu title, you should also
-include `menuTitle` in the view command.
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L174"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L200"}>
 ##### titleCondensed {#stackheadertoolbarmenuitembaseandroid-titlecondensed}
 </ReferenceHeading>
 
@@ -179,14 +208,14 @@ include `menuTitle` in the view command.
 titleCondensed?: string;
 ```
 
-Shorter title used for the menu element when it is displayed as
-a button in the Toolbar.
+Shorter title used for the menu element when it is displayed as a button in
+the Toolbar.
 
-When the element is shown in the Toolbar with a text label, this
-condensed title is used instead of `title`. The full `title` is still
-used everywhere else (the overflow menu and submenus).
+When the element is shown in the Toolbar with a text label, this condensed
+title is used instead of `title`. The full `title` is still used everywhere
+else (the overflow menu and submenus).
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L183"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L211"}>
 ##### tooltipText {#stackheadertoolbarmenuitembaseandroid-tooltiptext}
 </ReferenceHeading>
 
@@ -194,10 +223,12 @@ used everywhere else (the overflow menu and submenus).
 tooltipText?: string;
 ```
 
-Tooltip shown on long-press (or pointer hover) of the menu
-element when it is displayed as a button in the Toolbar.
+Tooltip shown on long-press (or pointer hover) of the menu element when it
+is displayed as a button in the Toolbar.
 
-Applies only to elements shown as a button in the Toolbar; it has no
-effect on elements placed in the overflow menu.
+Applies only to elements shown as a button in the Toolbar; it has no effect
+on elements placed in the overflow menu.
 
-</div>
+[type:ColorValue]: https://reactnative.dev/docs/colors
+[type:StackHeaderToolbarMenuItemShowAsActionAndroid]: #stackheadertoolbarmenuitemshowasactionandroid
+[type:StackPlatformIconAndroid]: #stackplatformiconandroid

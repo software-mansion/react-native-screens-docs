@@ -1,18 +1,17 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L98"}>
+<ReferenceHeading source={"src/components/shared/types.ts#L118"}>
 #### UserInterfaceStyle {#userinterfacestyle}
 </ReferenceHeading>
-
-<div className="reference-entry">
 
 ```ts
 type UserInterfaceStyle = "unspecified" | "light" | "dark";
 ```
 
-Interface style, including an unspecified (inherited) option.
+Interface style of a native view.
 
 The following values are supported:
-- `'unspecified'` — no explicit style; inherit from the system / parent.
+- `'unspecified'` — an unspecified interface style; the style of the parent
+  is used.
 - `'light'` — the light interface style.
 - `'dark'` — the dark interface style.
 
-</div>
+**See:** [UIUserInterfaceStyle](https://developer.apple.com/documentation/uikit/uiuserinterfacestyle)

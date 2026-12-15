@@ -1,32 +1,47 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L99"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L120"}>
 #### StackHeaderBackgroundSubviewAndroid {#stackheaderbackgroundsubviewandroid}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Custom React subview stretched across the header as its background.
+```ts
+interface StackHeaderBackgroundSubviewAndroid { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L112"}>
+```ts
+interface StackHeaderBackgroundSubviewAndroid {
+  collapseMode?: StackHeaderBackgroundSubviewCollapseModeAndroid;
+  render: StackHeaderElementFactory;
+}
+```
+
+</CollapsibleDeclaration>
+
+Custom view rendered as the header background.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L134"}>
 ##### collapseMode {#stackheaderbackgroundsubviewandroid-collapsemode}
 </ReferenceHeading>
 
 ```ts
-collapseMode?: StackHeaderSubviewCollapseModeAndroid;
+collapseMode?: StackHeaderBackgroundSubviewCollapseModeAndroid;
 ```
 
-Controls how the background subview behaves when the app bar
-collapses.
+Controls how the background subview behaves when the app bar collapses.
 
-`pin` is not currently supported because the background subview is
-stretched to match the entire `AppBarLayout`, which causes pinned content
-to move immediately rather than staying fixed. Support for `pin` collapse
-mode might be added in the future.
+:::note
 
-**Type:** [`StackHeaderSubviewCollapseModeAndroid`](#stackheadersubviewcollapsemodeandroid)
+This is an implementation detail and may change. `pin` is not currently
+supported because the background subview is stretched to match the entire
+`AppBarLayout`, which causes pinned content to move immediately rather than
+staying fixed. Support for `pin` collapse mode might be added in the
+future.
+
+:::
 
 **Default:** `'off'`
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L121"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L144"}>
 ##### render {#stackheaderbackgroundsubviewandroid-render}
 </ReferenceHeading>
 
@@ -34,12 +49,10 @@ mode might be added in the future.
 render: StackHeaderElementFactory;
 ```
 
-Render callback for the React element used as the header
-background.
+Render callback for the React element used as the header background.
 
 The subview is stretched to match the header (`AppBarLayout`) dimensions,
 so parent-relative sizing (e.g. `flex: 1`) works correctly.
 
-**Type:** [`StackHeaderElementFactory`](#stackheaderelementfactory)
-
-</div>
+[type:StackHeaderBackgroundSubviewCollapseModeAndroid]: #stackheaderbackgroundsubviewcollapsemodeandroid
+[type:StackHeaderElementFactory]: #stackheaderelementfactory

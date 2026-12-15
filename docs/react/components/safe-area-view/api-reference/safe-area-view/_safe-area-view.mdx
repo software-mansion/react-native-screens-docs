@@ -1,8 +1,6 @@
-<ReferenceHeading section platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/safe-area/SafeAreaView.types.ts#L31"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L39"}>
 ### SafeAreaView {#safe-area-view}
 </ReferenceHeading>
-
-<div className="reference-entry">
 
 :::warning
 
@@ -10,30 +8,40 @@ This API is experimental. It may change in a breaking way — or be removed enti
 
 :::
 
-**Extends:** `ViewProps`
+Accepts React Native's [View props](https://reactnative.dev/docs/view#props).
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/safe-area/SafeAreaView.types.ts#L37"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L55"}>
 #### edges {#safe-area-view-edges}
 </ReferenceHeading>
 
 ```ts
-edges?: Readonly<Partial<Record<Edge, boolean>>>;
+edges?: Readonly<Partial<Record<SafeAreaViewEdge, SafeAreaViewEdgeMode>>>;
 ```
 
-Specifies the edges to which safe-area insets are applied.
+Edges of the view that are inset by the safe area, and how the inset of
+each is combined with the view's own padding.
 
-**Type:** `Readonly`\<`Partial`\<`Record`\<[`Edge`](#edge), `boolean`\>\>\>
+An edge that is not listed is `'off'`. `start` and `end` follow the
+layout direction of the view.
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/safe-area/SafeAreaView.types.ts#L44"}>
+On an edge that has an inset, an own value that is not a number (a
+percentage, `'auto'`) counts as 0, because it is resolved only during
+layout and cannot be combined with the inset before that.
+
+**Default:** No edge is inset.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/safe-area/SafeAreaView.types.ts#L64"}>
 #### insetType {#safe-area-view-insettype}
 </ReferenceHeading>
 
 ```ts
-insetType?: InsetType;
+insetType?: SafeAreaViewInsetType;
 ```
 
-Specifies which set of insets is used to compute the safe area.
+Kind of insets the view takes into account.
 
-**Type:** [`InsetType`](#insettype)
+**Default:** `'all'`
 
-</div>
+[type:SafeAreaViewEdge]: #safeareaviewedge
+[type:SafeAreaViewEdgeMode]: #safeareaviewedgemode
+[type:SafeAreaViewInsetType]: #safeareaviewinsettype

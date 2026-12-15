@@ -3,6 +3,8 @@ import clsx from 'clsx';
 import styles from './styles.module.css';
 import TestimonialItem from '@site/src/components/Testimonials/TestimonialItem';
 
+// Copies of the authors' X profile pictures, in static/: X removes a picture's address when it
+// is replaced.
 const items = [
   {
     author: 'Satyajit Sahoo',
@@ -11,7 +13,7 @@ const items = [
     link: 'https://x.com/satya164/status/1826694902660694028',
     image: {
       alt: 'satya',
-      src: 'https://pbs.twimg.com/profile_images/1426585051379159040/RG8CUmff_400x400.jpg',
+      src: '/img/testimonials/satya164.jpg',
     },
   },
   {
@@ -21,7 +23,7 @@ const items = [
     link: 'https://x.com/ferrannp/status/1826734343571796317',
     image: {
       alt: 'ferran',
-      src: 'https://pbs.twimg.com/profile_images/1225546442917515264/OBZyRYWO_400x400.jpg',
+      src: '/img/testimonials/ferrannp.jpg',
     },
   },
   {
@@ -31,7 +33,7 @@ const items = [
     link: 'https://x.com/sebastienlorber/status/1828760445106466959',
     image: {
       alt: 'seb',
-      src: 'https://pbs.twimg.com/profile_images/573206276819140608/gKAusMeX_400x400.jpeg',
+      src: '/img/testimonials/sebastienlorber.jpg',
     },
   },
   {
@@ -41,7 +43,7 @@ const items = [
     link: 'https://x.com/jamonholmgren/status/1826713786797228166',
     image: {
       alt: 'jamon',
-      src: 'https://pbs.twimg.com/profile_images/1712505856905170944/LDFMYGSQ_400x400.jpg',
+      src: '/img/testimonials/jamonholmgren.jpg',
     },
   },
   {
@@ -50,7 +52,7 @@ const items = [
     link: 'https://x.com/EiiKwesiKay/status/1826282042965000267',
     image: {
       alt: 'kwesikay',
-      src: 'https://pbs.twimg.com/profile_images/1823345356794449920/UVMh-ABt_400x400.jpg',
+      src: '/img/testimonials/eiikwesikay.jpg',
     },
   },
   {
@@ -60,7 +62,7 @@ const items = [
     link: 'https://x.com/notbrent/status/1826699409738137796',
     image: {
       alt: 'brent',
-      src: 'https://pbs.twimg.com/profile_images/1509282922498428929/gV2uTCff_400x400.jpg',
+      src: '/img/testimonials/notbrent.jpg',
     },
   },
 ];

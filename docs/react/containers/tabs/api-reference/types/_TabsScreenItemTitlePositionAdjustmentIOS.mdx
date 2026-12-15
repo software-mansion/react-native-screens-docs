@@ -1,12 +1,27 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L19"}>
+<ReferenceHeading source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L168"}>
 #### TabsScreenItemTitlePositionAdjustmentIOS {#tabsscreenitemtitlepositionadjustmentios}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Offset of a tab bar item's title, in points.
+```ts
+interface TabsScreenItemTitlePositionAdjustmentIOS { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L24"}>
+```ts
+interface TabsScreenItemTitlePositionAdjustmentIOS {
+  horizontal?: number;
+  vertical?: number;
+}
+```
+
+</CollapsibleDeclaration>
+
+Offset of the title of a tab bar item from its default position.
+
+**See:** [UITabBarItemStateAppearance.titlePositionAdjustment](https://developer.apple.com/documentation/uikit/uitabbaritemstateappearance/titlepositionadjustment)
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L175"}>
 ##### horizontal {#tabsscreenitemtitlepositionadjustmentios-horizontal}
 </ReferenceHeading>
 
@@ -14,10 +29,11 @@ Offset of a tab bar item's title, in points.
 horizontal?: number;
 ```
 
-Horizontal offset, in points. Positive values move the title towards the
-trailing edge.
+Horizontal offset of the title, in points.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L28"}>
+**Default:** `0`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L182"}>
 ##### vertical {#tabsscreenitemtitlepositionadjustmentios-vertical}
 </ReferenceHeading>
 
@@ -25,6 +41,6 @@ trailing edge.
 vertical?: number;
 ```
 
-Vertical offset, in points. Positive values move the title down.
+Vertical offset of the title, in points.
 
-</div>
+**Default:** `0`

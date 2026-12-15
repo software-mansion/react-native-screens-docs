@@ -1,0 +1,45 @@
+<ReferenceHeading source={"src/components/stack/screen/animation/types.ts#L171"}>
+#### StackScreenAnimationTimedPresetRef {#stackscreenanimationtimedpresetref}
+</ReferenceHeading>
+
+<CollapsibleDeclaration>
+
+```ts
+interface StackScreenAnimationTimedPresetRef
+  extends StackScreenAnimationTimingOptions { … }
+```
+
+```ts
+interface StackScreenAnimationTimedPresetRef
+  extends StackScreenAnimationTimingOptions {
+  type: "preset";
+  name: StackScreenAnimationTimedPresetName;
+}
+```
+
+</CollapsibleDeclaration>
+
+A preset with the timing options.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/screen/animation/types.ts#L184"}>
+##### name {#stackscreenanimationtimedpresetref-name}
+</ReferenceHeading>
+
+```ts
+name: StackScreenAnimationTimedPresetName;
+```
+
+Name of the preset.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/screen/animation/types.ts#L178"}>
+##### type {#stackscreenanimationtimedpresetref-type}
+</ReferenceHeading>
+
+```ts
+type: "preset";
+```
+
+Discriminator of the object.
+
+[type:StackScreenAnimationTimedPresetName]: #stackscreenanimationtimedpresetname
+[type:StackScreenAnimationTimingOptions]: #stackscreenanimationtimingoptions

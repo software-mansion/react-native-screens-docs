@@ -1,12 +1,34 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L123"}>
+<ReferenceHeading source={"src/components/split/SplitHost.types.ts#L143"}>
 #### SplitColumnMetrics {#splitcolumnmetrics}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Width bounds for the columns in a Split layout.
+```ts
+interface SplitColumnMetrics { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L193"}>
+```ts
+interface SplitColumnMetrics {
+  minimumPrimaryColumnWidth?: number;
+  maximumPrimaryColumnWidth?: number;
+  preferredPrimaryColumnWidthOrFraction?: number;
+  minimumSupplementaryColumnWidth?: number;
+  maximumSupplementaryColumnWidth?: number;
+  preferredSupplementaryColumnWidthOrFraction?: number;
+  minimumSecondaryColumnWidth?: number;
+  preferredSecondaryColumnWidthOrFraction?: number;
+  minimumInspectorColumnWidth?: number;
+  maximumInspectorColumnWidth?: number;
+  preferredInspectorColumnWidthOrFraction?: number;
+}
+```
+
+</CollapsibleDeclaration>
+
+Widths of the columns of a Split.
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitHost.types.ts#L248"}>
 ##### maximumInspectorColumnWidth {#splitcolumnmetrics-maximuminspectorcolumnwidth}
 </ReferenceHeading>
 
@@ -16,9 +38,11 @@ maximumInspectorColumnWidth?: number;
 
 Maximum width for the inspector component.
 
-Specifies the maximum width (in points) for the inspector column in the Split layout, typically the view which is providing additional data about the secondary column.
+Specifies the maximum width (in points) for the inspector column in the
+Split layout, typically the view which is providing additional data about
+the secondary column.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L137"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L163"}>
 ##### maximumPrimaryColumnWidth {#splitcolumnmetrics-maximumprimarycolumnwidth}
 </ReferenceHeading>
 
@@ -28,9 +52,10 @@ maximumPrimaryColumnWidth?: number;
 
 Maximum width for the primary sidebar.
 
-Specifies the maximum width (in points) for the primary column in the Split layout, typically representing the leftmost sidebar.
+Specifies the maximum width (in points) for the primary column in the
+Split layout, typically representing the leftmost sidebar.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L158"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L194"}>
 ##### maximumSupplementaryColumnWidth {#splitcolumnmetrics-maximumsupplementarycolumnwidth}
 </ReferenceHeading>
 
@@ -40,9 +65,10 @@ maximumSupplementaryColumnWidth?: number;
 
 Maximum width for the intermediate sidebar.
 
-Specifies the maximum width (in points) for the supplementary column in the Split layout, typically representing the intermediate sidebar.
+Specifies the maximum width (in points) for the supplementary column in
+the Split layout, typically representing the intermediate sidebar.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L186"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitHost.types.ts#L237"}>
 ##### minimumInspectorColumnWidth {#splitcolumnmetrics-minimuminspectorcolumnwidth}
 </ReferenceHeading>
 
@@ -52,9 +78,11 @@ minimumInspectorColumnWidth?: number;
 
 Minimum width for the inspector component.
 
-Specifies the minimum width (in points) for the inspector column in the Split layout, typically the view which is providing additional data about the secondary column.
+Specifies the minimum width (in points) for the inspector column in the
+Split layout, typically the view which is providing additional data about
+the secondary column.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L130"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L153"}>
 ##### minimumPrimaryColumnWidth {#splitcolumnmetrics-minimumprimarycolumnwidth}
 </ReferenceHeading>
 
@@ -64,9 +92,10 @@ minimumPrimaryColumnWidth?: number;
 
 Minimum width for the primary sidebar.
 
-Specifies the minimum width for the primary column in the Split layout, typically representing the leftmost sidebar.
+Specifies the minimum width for the primary column in the Split layout,
+typically representing the leftmost sidebar.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L172"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitHost.types.ts#L215"}>
 ##### minimumSecondaryColumnWidth {#splitcolumnmetrics-minimumsecondarycolumnwidth}
 </ReferenceHeading>
 
@@ -76,9 +105,10 @@ minimumSecondaryColumnWidth?: number;
 
 Minimum width for the secondary component.
 
-Specifies the minimum width (in points) for the secondary column in the Split layout, typically for the view with the main content.
+Specifies the minimum width (in points) for the secondary column in the
+Split layout, typically for the view with the main content.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L151"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L184"}>
 ##### minimumSupplementaryColumnWidth {#splitcolumnmetrics-minimumsupplementarycolumnwidth}
 </ReferenceHeading>
 
@@ -88,9 +118,10 @@ minimumSupplementaryColumnWidth?: number;
 
 Minimum width for the intermediate sidebar.
 
-Specifies the minimum width (in points) for the supplementary column in the Split layout, typically representing the intermediate sidebar.
+Specifies the minimum width (in points) for the supplementary column in
+the Split layout, typically representing the intermediate sidebar.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L200"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitHost.types.ts#L259"}>
 ##### preferredInspectorColumnWidthOrFraction {#splitcolumnmetrics-preferredinspectorcolumnwidthorfraction}
 </ReferenceHeading>
 
@@ -100,9 +131,11 @@ preferredInspectorColumnWidthOrFraction?: number;
 
 Preferred width for the inspector component.
 
-Specifies the preferred width (in points or as a fraction for percentage width support) for the inspector column in the Split layout, typically the view which is providing additional data about the secondary column.
+Specifies the preferred width (in points or as a fraction for percentage
+width support) for the inspector column in the Split layout, typically
+the view which is providing additional data about the secondary column.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L144"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L174"}>
 ##### preferredPrimaryColumnWidthOrFraction {#splitcolumnmetrics-preferredprimarycolumnwidthorfraction}
 </ReferenceHeading>
 
@@ -112,9 +145,11 @@ preferredPrimaryColumnWidthOrFraction?: number;
 
 Preferred width for the primary sidebar.
 
-Specifies the preferred width (in points or as a fraction for percentage width support) for the primary column in the Split layout, typically representing the leftmost sidebar.
+Specifies the preferred width (in points or as a fraction for percentage
+width support) for the primary column in the Split layout, typically
+representing the leftmost sidebar.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L179"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitHost.types.ts#L226"}>
 ##### preferredSecondaryColumnWidthOrFraction {#splitcolumnmetrics-preferredsecondarycolumnwidthorfraction}
 </ReferenceHeading>
 
@@ -124,9 +159,11 @@ preferredSecondaryColumnWidthOrFraction?: number;
 
 Preferred width for the secondary component.
 
-Specifies the preferred width (in points or as a fraction for percentage width support) for the secondary column in the Split layout, typically for the view with the main content.
+Specifies the preferred width (in points or as a fraction for percentage
+width support) for the secondary column in the Split layout, typically
+for the view with the main content.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L165"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L205"}>
 ##### preferredSupplementaryColumnWidthOrFraction {#splitcolumnmetrics-preferredsupplementarycolumnwidthorfraction}
 </ReferenceHeading>
 
@@ -136,6 +173,6 @@ preferredSupplementaryColumnWidthOrFraction?: number;
 
 Preferred width for the intermediate sidebar.
 
-Specifies the preferred width (in points or as a fraction for percentage width support) for the supplementary column in the Split layout, typically representing the intermediate sidebar.
-
-</div>
+Specifies the preferred width (in points or as a fraction for percentage
+width support) for the supplementary column in the Split layout,
+typically representing the intermediate sidebar.

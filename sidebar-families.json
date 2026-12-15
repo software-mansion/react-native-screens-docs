@@ -1,0 +1,17 @@
+{
+  "containers": [
+    "react/containers/stack/index",
+    "react/containers/tabs/index",
+    "react/containers/split/index"
+  ],
+  "components": [
+    "react/components/scroll-to-top-guard/index",
+    "react/components/safe-area-view/index",
+    "react/components/form-sheet/index",
+    "react/components/page-sheet/index",
+    "react/components/modal/index",
+    "react/components/contained-modal/index",
+    "react/components/full-screen-modal/index",
+    "react/components/scroll-view-marker/index"
+  ]
+}

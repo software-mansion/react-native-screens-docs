@@ -1,6 +1,7 @@
 {
-  // Type-checks the generator. Node runs the .mts files as they are, stripping the types, so
-  // nothing is emitted; `yarn gen:api` runs this check first, `yarn typecheck` only the check.
+  // Type-checks the generator and the .mts plugins next to its folder. Node runs the files as they
+  // are, stripping the types, so nothing is emitted; `yarn gen:api` runs this check first,
+  // `yarn typecheck` only the check.
   "compilerOptions": {
     "target": "es2022",
     "module": "nodenext",
@@ -17,5 +18,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["*.mts"]
+  "include": ["*.mts", "../*.mts"]
 }

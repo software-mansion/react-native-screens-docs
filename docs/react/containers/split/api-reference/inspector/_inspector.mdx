@@ -1,0 +1,75 @@
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitScreen.types.ts#L86"}>
+### Inspector {#inspector}
+</ReferenceHeading>
+
+:::warning
+
+This API is experimental. It may change in a breaking way — or be removed entirely — in any release.
+
+:::
+
+Accepts React Native's [View props](https://reactnative.dev/docs/view#props).
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitScreen.types.ts#L92"}>
+#### children {#inspector-children}
+</ReferenceHeading>
+
+```ts
+children?: ReactNode;
+```
+
+Content of the inspector column.
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitScreen.types.ts#L101"}>
+#### onDidAppear {#inspector-ondidappear}
+</ReferenceHeading>
+
+```ts
+onDidAppear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+A callback that gets invoked when the current `Split.Inspector` did appear.
+
+This is called as soon as the transition ends.
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitScreen.types.ts#L111"}>
+#### onDidDisappear {#inspector-ondiddisappear}
+</ReferenceHeading>
+
+```ts
+onDidDisappear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+A callback that gets invoked when the current `Split.Inspector` did
+disappear.
+
+This is called as soon as the transition ends.
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitScreen.types.ts#L121"}>
+#### onWillAppear {#inspector-onwillappear}
+</ReferenceHeading>
+
+```ts
+onWillAppear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+A callback that gets invoked when the current `Split.Inspector` will
+appear.
+
+This is called as soon as the transition begins.
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitScreen.types.ts#L131"}>
+#### onWillDisappear {#inspector-onwilldisappear}
+</ReferenceHeading>
+
+```ts
+onWillDisappear?: NativeEventHandler<EmptyEventPayload>;
+```
+
+A callback that gets invoked when the current `Split.Inspector` will
+disappear.
+
+This is called as soon as the transition begins.
+
+[type:EmptyEventPayload]: ../../../../common-types/index.mdx#emptyeventpayload
+[type:NativeEventHandler]: ../../../../common-types/index.mdx#nativeeventhandler

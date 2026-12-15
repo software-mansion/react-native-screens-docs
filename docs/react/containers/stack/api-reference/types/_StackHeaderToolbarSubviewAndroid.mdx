@@ -1,12 +1,24 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L78"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L96"}>
 #### StackHeaderToolbarSubviewAndroid {#stackheadertoolbarsubviewandroid}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Custom React subview placed in one of the toolbar's subview slots.
+```ts
+interface StackHeaderToolbarSubviewAndroid { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L93"}>
+```ts
+interface StackHeaderToolbarSubviewAndroid {
+  render: StackHeaderElementFactory;
+}
+```
+
+</CollapsibleDeclaration>
+
+Custom view placed in a slot of the toolbar.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L114"}>
 ##### render {#stackheadertoolbarsubviewandroid-render}
 </ReferenceHeading>
 
@@ -21,11 +33,13 @@ platform native layout. Each subview is placed independently — subviews do
 not participate in a shared flex layout and cannot influence each other's
 sizing.
 
+:::warning
+
 Intrinsic sizing and explicit dimensions work as expected. Avoid
 parent-relative sizing (e.g. `flex: 1`) on the root element — it will
 produce incorrect dimensions. Flex layout within a root that has a known
 size works as expected.
 
-**Type:** [`StackHeaderElementFactory`](#stackheaderelementfactory)
+:::
 
-</div>
+[type:StackHeaderElementFactory]: #stackheaderelementfactory

@@ -1,12 +1,16 @@
-<ReferenceHeading section platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L228"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L311"}>
 ### Host {#host}
 </ReferenceHeading>
 
-<div className="reference-entry">
+:::warning
 
-**Extends:** `ViewProps`
+This API is experimental. It may change in a breaking way — or be removed entirely — in any release.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L235"}>
+:::
+
+Accepts React Native's [View props](https://reactnative.dev/docs/view#props).
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L318"}>
 #### children {#host-children}
 </ReferenceHeading>
 
@@ -14,10 +18,10 @@
 children: NonNullable<ReactNode>;
 ```
 
-Columns to display; wrap each column in a `Split.Column`, and the optional
-inspector in a `Split.Inspector`.
+Columns of the Split, declared with [Split.Column](#column) and
+[Split.Inspector](#inspector).
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L312"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L416"}>
 #### colorScheme {#host-colorscheme}
 </ReferenceHeading>
 
@@ -25,13 +29,12 @@ inspector in a `Split.Inspector`.
 colorScheme?: SplitColorScheme;
 ```
 
-Specifies the color scheme used by the container and any child containers.
-
-**Type:** [`SplitColorScheme`](#splitcolorscheme)
+Specifies the color scheme used by the container and any child
+containers.
 
 **Default:** `'inherit'`
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L248"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L343"}>
 #### columnMetrics {#host-columnmetrics}
 </ReferenceHeading>
 
@@ -41,9 +44,18 @@ columnMetrics?: SplitColumnMetrics;
 
 An object describing bounds for column widths.
 
-**Type:** [`SplitColumnMetrics`](#splitcolumnmetrics)
+It supports definitions for the following columns:
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L255"}>
+- `primary` - the leftmost sidebar
+- `supplementary` - the intermediate sidebar
+
+On iOS 26 or higher, it also supports definitions for:
+
+- `secondary` - the view with the main content
+- `inspector` - the view which is providing additional data about the
+  secondary column
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L351"}>
 #### displayModeButtonVisibility {#host-displaymodebuttonvisibility}
 </ReferenceHeading>
 
@@ -51,89 +63,85 @@ An object describing bounds for column widths.
 displayModeButtonVisibility?: SplitDisplayModeButtonVisibility;
 ```
 
-Determines whether the button for changing the Split display mode is visible on the screen.
-
-**Type:** [`SplitDisplayModeButtonVisibility`](#splitdisplaymodebuttonvisibility)
+Determines whether the button for changing the Split display mode is
+visible on the screen.
 
 **Default:** `'automatic'`
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L261"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L358"}>
 #### onCollapse {#host-oncollapse}
 </ReferenceHeading>
 
 ```ts
-onCollapse?: SplitHostEventHandler<EmptyEventPayload>;
+onCollapse?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the Split was collapsed to a single column.
+A callback that gets invoked when the Split was collapsed to a single
+column.
 
-**Type:** [`SplitHostEventHandler`](#splithosteventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L271"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L370"}>
 #### onDisplayModeWillChange {#host-ondisplaymodewillchange}
 </ReferenceHeading>
 
 ```ts
-onDisplayModeWillChange?: SplitHostEventHandler<DisplayModeWillChangeEvent>;
+onDisplayModeWillChange?: NativeEventHandler<DisplayModeWillChangeEvent>;
 ```
 
-A callback that gets invoked when the Split displayMode has changed.
+A callback that gets invoked when the Split displayMode is about to
+change.
 
-The purpose of this callback is tracking displayMode updates on host from the JS side.
-These updates might be a consequence of some native interactions, like pressing native button or performing swipe gesture.
+The purpose of this callback is tracking displayMode updates on host from
+the JS side. These updates might be a consequence of some native
+interactions, like pressing native button or performing swipe gesture.
 
-**Type:** [`SplitHostEventHandler`](#splithosteventhandler)\<[`DisplayModeWillChangeEvent`](#displaymodewillchangeevent)\>
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L279"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L379"}>
 #### onExpand {#host-onexpand}
 </ReferenceHeading>
 
 ```ts
-onExpand?: SplitHostEventHandler<EmptyEventPayload>;
+onExpand?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the Split was expanded to multiple columns.
+A callback that gets invoked when the Split was expanded to multiple
+columns.
 
-**Type:** [`SplitHostEventHandler`](#splithosteventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L288"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitHost.types.ts#L391"}>
 #### onInspectorHide {#host-oninspectorhide}
 </ReferenceHeading>
 
 ```ts
-onInspectorHide?: SplitHostEventHandler<EmptyEventPayload>;
+onInspectorHide?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the Split inspector is either programmatically hidden (in column presentation) or dismissed (in modal presentation).
+A callback that gets invoked when the Split inspector is either
+programmatically hidden (in column presentation) or dismissed (in modal
+presentation).
 
-The purpose of this callback depends on whether the Split is collapsed or expanded.
+The purpose of this callback depends on whether the Split is collapsed or
+expanded.
 
-**Type:** [`SplitHostEventHandler`](#splithosteventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L305"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L408"}>
 #### orientation {#host-orientation}
 </ReferenceHeading>
 
 ```ts
-orientation?: SplitHostOrientation;
+orientation?: SplitOrientation;
 ```
 
-Specifies supported orientations for the split host.
+Specifies supported orientations for the Split.
 
 Procedure for determining supported orientations:
 1. Traversal initiates from the root component and moves to the
    deepest child possible.
 2. Components are queried for their supported orientations:
-   - if `orientation` is explicitly set (e.g., `'portrait'`,
-     `'landscape'`), it is immediately used,
-   - if `orientation` is set to `'inherit'`, the parent component
+   - if `orientation` is explicitly set (e.g., `portrait`,
+     `landscape`), it is immediately used,
+   - if `orientation` is set to `inherit`, the parent component
      is queried.
-
-**Type:** [`SplitHostOrientation`](#splithostorientation)
 
 **Default:** `'inherit'`
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L328"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L436"}>
 #### preferredDisplayMode {#host-preferreddisplaymode}
 </ReferenceHeading>
 
@@ -141,15 +149,16 @@ Procedure for determining supported orientations:
 preferredDisplayMode?: SplitDisplayMode;
 ```
 
-Specifies the display mode which will be preferred to use, if the layout requirements are met.
+Specifies the display mode which will be preferred to use, if the layout
+requirements are met.
 
-Preferred means that we may only suggest the OS which layout we're expecting, but the final decision is dependent on the device's type and size class.
-
-**Type:** [`SplitDisplayMode`](#splitdisplaymode)
+Preferred means that we may only suggest the OS which layout we're
+expecting, but the final decision is dependent on the device's type and
+size class.
 
 **Default:** `'automatic'`
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L338"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L449"}>
 #### preferredSplitBehavior {#host-preferredsplitbehavior}
 </ReferenceHeading>
 
@@ -157,15 +166,16 @@ Preferred means that we may only suggest the OS which layout we're expecting, bu
 preferredSplitBehavior?: SplitBehavior;
 ```
 
-Specifies the split behavior which will be preferred to use, if the layout requirements are met.
+Specifies the split behavior which will be preferred to use, if the layout
+requirements are met.
 
-Preferred means that we may only suggest the OS which layout we're expecting, but the final decision is dependent on the device's type and size class.
-
-**Type:** [`SplitBehavior`](#splitbehavior)
+Preferred means that we may only suggest the OS which layout we're
+expecting, but the final decision is dependent on the device's type and
+size class.
 
 **Default:** `'automatic'`
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L318"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L423"}>
 #### presentsWithGesture {#host-presentswithgesture}
 </ReferenceHeading>
 
@@ -175,7 +185,9 @@ presentsWithGesture?: boolean;
 
 Determines whether gestures are enabled to change the display mode.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L348"}>
+**Default:** `true`
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitHost.types.ts#L462"}>
 #### primaryBackgroundStyle {#host-primarybackgroundstyle}
 </ReferenceHeading>
 
@@ -185,13 +197,15 @@ primaryBackgroundStyle?: SplitPrimaryBackgroundStyle;
 
 Specifies the background style of the primary view controller.
 
-When set to `'default'`, the system default style is used.
-
-**Type:** [`SplitPrimaryBackgroundStyle`](#splitprimarybackgroundstyle)
+According to Apple's documentation, `'sidebar'` is meant for iPad apps
+running on macOS (Mac Catalyst) and has no effect on iOS. At runtime, it
+does have an effect since iOS 26.
 
 **Default:** `'default'`
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L355"}>
+**See:** [UISplitViewController.primaryBackgroundStyle](https://developer.apple.com/documentation/uikit/uisplitviewcontroller/primarybackgroundstyle)
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L470"}>
 #### primaryEdge {#host-primaryedge}
 </ReferenceHeading>
 
@@ -199,13 +213,12 @@ When set to `'default'`, the system default style is used.
 primaryEdge?: SplitPrimaryEdge;
 ```
 
-Indicates on which side primary sidebar is placed, affecting the split view layout.
-
-**Type:** [`SplitPrimaryEdge`](#splitprimaryedge)
+Indicates on which side primary sidebar is placed, affecting the split
+view layout.
 
 **Default:** `'leading'`
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L241"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L324"}>
 #### ref {#host-ref}
 </ReferenceHeading>
 
@@ -213,11 +226,9 @@ Indicates on which side primary sidebar is placed, affecting the split view layo
 ref?: Ref<SplitHostCommands>;
 ```
 
-Ref exposing the split host's imperative commands.
+Ref to the [commands](#host-commands) of the Split.
 
-**Type:** `Ref`\<[`SplitHostCommands`](#splithostcommands)\>
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L365"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26"}]} source={"src/components/split/SplitHost.types.ts#L483"}>
 #### showInspector {#host-showinspector}
 </ReferenceHeading>
 
@@ -227,10 +238,14 @@ showInspector?: boolean;
 
 Determines whether inspector column should be displayed.
 
-Inspector will be displayed on the trailing edge of the main (secondary) column (for expanded Split) or as a modal (for collapsed Split).
-The result on the interface for this prop depends on whether the Split is collapsed or expanded.
+Inspector will be displayed on the trailing edge of the main (secondary)
+column (for expanded Split) or as a modal (for collapsed Split). The
+result on the interface for this prop depends on whether the Split is
+collapsed or expanded.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L371"}>
+**Default:** `false`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L491"}>
 #### showSecondaryToggleButton {#host-showsecondarytogglebutton}
 </ReferenceHeading>
 
@@ -238,9 +253,12 @@ The result on the interface for this prop depends on whether the Split is collap
 showSecondaryToggleButton?: boolean;
 ```
 
-Determines whether a button to toggle to and from `'secondaryOnly'` display mode is visible.
+Determines whether a button to toggle to and from secondaryOnly display
+mode is visible.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/split/SplitHost.types.ts#L383"}>
+**Default:** `false`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L504"}>
 #### topColumnForCollapsing {#host-topcolumnforcollapsing}
 </ReferenceHeading>
 
@@ -248,13 +266,25 @@ Determines whether a button to toggle to and from `'secondaryOnly'` display mode
 topColumnForCollapsing?: SplitNavigableColumn;
 ```
 
-Specifies which column should be shown when the split view collapses to a single column.
+Specifies which column should be shown when the split view collapses to a
+single column.
 
-When the split view transitions from an expanded to a collapsed layout (e.g. rotating an iPad to portrait),
-this prop determines which column becomes the top (visible) column.
+When the split view transitions from an expanded to a collapsed layout
+(e.g. rotating an iPad to portrait), this prop determines which column
+becomes the top (visible) column.
 
-When not set, the system default behavior is used.
+**Default:** The system default behavior is used.
 
-**Type:** [`SplitNavigableColumn`](#splitnavigablecolumn)
-
-</div>
+[type:DisplayModeWillChangeEvent]: #displaymodewillchangeevent
+[type:EmptyEventPayload]: ../../../../common-types/index.mdx#emptyeventpayload
+[type:NativeEventHandler]: ../../../../common-types/index.mdx#nativeeventhandler
+[type:SplitBehavior]: #splitbehavior
+[type:SplitColorScheme]: #splitcolorscheme
+[type:SplitColumnMetrics]: #splitcolumnmetrics
+[type:SplitDisplayMode]: #splitdisplaymode
+[type:SplitDisplayModeButtonVisibility]: #splitdisplaymodebuttonvisibility
+[type:SplitHostCommands]: #host-commands
+[type:SplitNavigableColumn]: #splitnavigablecolumn
+[type:SplitOrientation]: #splitorientation
+[type:SplitPrimaryBackgroundStyle]: #splitprimarybackgroundstyle
+[type:SplitPrimaryEdge]: #splitprimaryedge

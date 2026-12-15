@@ -5,25 +5,44 @@ import { MarkdownPageEvent } from 'typedoc-plugin-markdown';
 
 import type { RnsParts } from './theme.mts';
 
+import { aliasProblems } from './alias-gate.mts';
 import { commentProblems } from './gates.mts';
 import { resolveCrossFamilyLinks } from './links.mts';
 import { restoreRnInternalNames } from './rn-internal-names.mts';
 import { RnsRouter } from './router.mts';
 import { RnsTheme } from './theme.mts';
 import { transform } from './transform.mts';
+import { keepWrittenAliases } from './written-types.mts';
 
 // The pull requests where the doc comment rules are written.
 const RULES = 'RFC-1947, RFC-1960';
 
 export function load(app: Application): void {
+  keepWrittenAliases(app);
+
   app.converter.on(Converter.EVENT_RESOLVE_END, context => {
     restoreRnInternalNames(context.project);
+    const { errors, warnings } = commentProblems(context.project);
+    // Printed, not logged: `treatWarningsAsErrors` would make a logged warning stop the run.
+    if (warnings.length > 0) {
+      console.warn(
+        `[typedoc-rns] ${warnings.length} @platform warning(s):\n` +
+          warnings.join('\n'),
+      );
+    }
     // An error logged here stops TypeDoc before it writes any output.
-    const lines = commentProblems(context.project);
-    if (lines.length > 0) {
+    if (errors.length > 0) {
       app.logger.error(
-        `[typedoc-rns] ${lines.length} doc comment problem(s). The rules: ${RULES}\n` +
-          lines.join('\n'),
+        `[typedoc-rns] ${errors.length} doc comment problem(s). The rules: ${RULES}\n` +
+          errors.join('\n'),
+      );
+    }
+    const aliases = aliasProblems(context);
+    if (aliases.length > 0) {
+      app.logger.error(
+        `[typedoc-rns] ${aliases.length} type(s) show another name than the library alias ` +
+          'they are written with:\n' +
+          aliases.join('\n'),
       );
     }
   });

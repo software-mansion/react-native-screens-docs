@@ -1,0 +1,69 @@
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L570"}>
+#### StackHeaderButtonAppearanceIOS {#stackheaderbuttonappearanceios}
+</ReferenceHeading>
+
+<CollapsibleDeclaration>
+
+```ts
+interface StackHeaderButtonAppearanceIOS { … }
+```
+
+```ts
+interface StackHeaderButtonAppearanceIOS {
+  normal?: StackHeaderButtonStateAppearanceIOS;
+  highlighted?: StackHeaderButtonStateAppearanceIOS;
+  disabled?: StackHeaderButtonStateAppearanceIOS;
+  focused?: StackHeaderButtonStateAppearanceIOS;
+}
+```
+
+</CollapsibleDeclaration>
+
+Per-state appearance of header items of a single variant.
+
+For each state left unset, UIKit derives the appearance from
+the `normal` state. Explicitly set per-state attributes merge into the
+state's defaults, so e.g. a font-only state keeps the system text color
+for that state.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L588"}>
+##### disabled {#stackheaderbuttonappearanceios-disabled}
+</ReferenceHeading>
+
+```ts
+disabled?: StackHeaderButtonStateAppearanceIOS;
+```
+
+Text attributes of the item in the disabled state.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L594"}>
+##### focused {#stackheaderbuttonappearanceios-focused}
+</ReferenceHeading>
+
+```ts
+focused?: StackHeaderButtonStateAppearanceIOS;
+```
+
+Text attributes of the item in the focused state.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L582"}>
+##### highlighted {#stackheaderbuttonappearanceios-highlighted}
+</ReferenceHeading>
+
+```ts
+highlighted?: StackHeaderButtonStateAppearanceIOS;
+```
+
+Text attributes of the item in the highlighted (pressed) state.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L576"}>
+##### normal {#stackheaderbuttonappearanceios-normal}
+</ReferenceHeading>
+
+```ts
+normal?: StackHeaderButtonStateAppearanceIOS;
+```
+
+Text attributes of the item in the normal state.
+
+[type:StackHeaderButtonStateAppearanceIOS]: #stackheaderbuttonstateappearanceios

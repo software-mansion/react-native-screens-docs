@@ -1,8 +1,12 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L129"}>
+<ReferenceHeading source={"src/components/tabs/host/TabsHost.types.ts#L154"}>
 #### TabSelectionRejectedEvent {#tabselectionrejectedevent}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
+
+```ts
+type TabSelectionRejectedEvent = { … };
+```
 
 ```ts
 type TabSelectionRejectedEvent = {
@@ -14,17 +18,21 @@ type TabSelectionRejectedEvent = {
 };
 ```
 
-Payload of the event emitted when the native side rejects a tab selection request.
+</CollapsibleDeclaration>
 
-Contains the currently active navigation state (`selectedScreenKey`, `provenance`)
-alongside the rejected request details, so that the JS side can reconcile its state.
+Payload of the event emitted when the native side rejects a tab selection
+request.
+
+Contains the currently active navigation state (`selectedScreenKey`,
+`provenance`) alongside the rejected request details, so that the JS side
+can reconcile its state.
 
 **See:**
 
 - [TabSelectionRejectionReason](#tabselectionrejectionreason) for possible rejection reasons.
- - [TabsHostPropsBase.rejectStaleNavStateUpdates](#host-rejectstalenavstateupdates)
+ - [rejectStaleNavStateUpdates](#host-rejectstalenavstateupdates)
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L137"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L166"}>
 ##### provenance {#tabselectionrejectedevent-provenance}
 </ReferenceHeading>
 
@@ -34,7 +42,7 @@ provenance: number;
 
 Provenance of the currently active navigation state.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L145"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L178"}>
 ##### rejectedBaseProvenance {#tabselectionrejectedevent-rejectedbaseprovenance}
 </ReferenceHeading>
 
@@ -44,7 +52,7 @@ rejectedBaseProvenance: number;
 
 Base provenance of the rejected navigation state update.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L141"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L172"}>
 ##### rejectedScreenKey {#tabselectionrejectedevent-rejectedscreenkey}
 </ReferenceHeading>
 
@@ -54,7 +62,7 @@ rejectedScreenKey: string;
 
 Screen key of the tab whose selection was rejected.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L149"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L184"}>
 ##### rejectionReason {#tabselectionrejectedevent-rejectionreason}
 </ReferenceHeading>
 
@@ -64,9 +72,7 @@ rejectionReason: TabSelectionRejectionReason;
 
 Reason the selection was rejected.
 
-**Type:** [`TabSelectionRejectionReason`](#tabselectionrejectionreason)
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L133"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L160"}>
 ##### selectedScreenKey {#tabselectionrejectedevent-selectedscreenkey}
 </ReferenceHeading>
 
@@ -76,4 +82,4 @@ selectedScreenKey: string;
 
 Screen key of the currently selected (active) tab.
 
-</div>
+[type:TabSelectionRejectionReason]: #tabselectionrejectionreason

@@ -1,10 +1,8 @@
-<ReferenceHeading section platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L238"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L256"}>
 ### Screen {#screen}
 </ReferenceHeading>
 
-<div className="reference-entry">
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L190"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L209"}>
 #### accessibilityLabel {#screen-accessibilitylabel}
 </ReferenceHeading>
 
@@ -12,9 +10,40 @@
 accessibilityLabel?: string;
 ```
 
-accessibilityLabel for the tab screen.
+accessibilityLabel for the [Tabs.Screen](#screen)
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L138"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L196"}>
+#### animation {#screen-animation}
+</ReferenceHeading>
+
+```ts
+animation?: TabsScreenAnimation;
+```
+
+Specifies the transition played when this tab screen gets selected.
+
+The value of the destination screen is used: switching from tab A to
+tab B plays B's `animation`. This applies both to user-initiated and
+programmatic tab changes.
+
+Currently, switching to the "More" tab (shown when there are more tabs
+than the tab bar can display) always plays the system transition, even
+when it shows a tab screen with `animation: 'none'` opened earlier from
+its list. Opening a tab screen from the "More" list uses the navigation
+push animation. Leaving the "More" tab for a tab in the tab bar follows
+that tab's `animation`.
+
+:::tip
+
+Useful e.g. when tab screens are transparent and share a background
+rendered behind [Tabs.Host](#host): with the system cross-fade, both
+screens are visible at the same time during the transition.
+
+:::
+
+**Default:** `'default'`
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L144"}>
 #### badgeValue {#screen-badgevalue}
 </ReferenceHeading>
 
@@ -31,7 +60,7 @@ On Android, the value is interpreted in the following order:
 - otherwise if the string is empty, displays "small dot" badge;
 - otherwise, displays the value as a text.
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L112"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L118"}>
 #### children {#screen-children}
 </ReferenceHeading>
 
@@ -39,66 +68,58 @@ On Android, the value is interpreted in the following order:
 children?: ReactNode;
 ```
 
-Content rendered inside the tab screen.
+Content of the tab screen.
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L218"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L236"}>
 #### onDidAppear {#screen-ondidappear}
 </ReferenceHeading>
 
 ```ts
-onDidAppear?: TabsScreenEventHandler<EmptyEventPayload>;
+onDidAppear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
 A callback that gets invoked when the tab screen did appear.
 This is called as soon as the transition ends.
 
-**Type:** [`TabsScreenEventHandler`](#tabsscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L232"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L250"}>
 #### onDidDisappear {#screen-ondiddisappear}
 </ReferenceHeading>
 
 ```ts
-onDidDisappear?: TabsScreenEventHandler<EmptyEventPayload>;
+onDidDisappear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
 A callback that gets invoked when the tab screen did disappear.
 This is called as soon as the transition ends.
 
-**Type:** [`TabsScreenEventHandler`](#tabsscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L211"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L229"}>
 #### onWillAppear {#screen-onwillappear}
 </ReferenceHeading>
 
 ```ts
-onWillAppear?: TabsScreenEventHandler<EmptyEventPayload>;
+onWillAppear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
 A callback that gets invoked when the tab screen will appear.
 This is called as soon as the transition begins.
 
-**Type:** [`TabsScreenEventHandler`](#tabsscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L225"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L243"}>
 #### onWillDisappear {#screen-onwilldisappear}
 </ReferenceHeading>
 
 ```ts
-onWillDisappear?: TabsScreenEventHandler<EmptyEventPayload>;
+onWillDisappear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
 A callback that gets invoked when the tab screen will disappear.
 This is called as soon as the transition begins.
 
-**Type:** [`TabsScreenEventHandler`](#tabsscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L176"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L172"}>
 #### orientation {#screen-orientation}
 </ReferenceHeading>
 
 ```ts
-orientation?: TabsScreenOrientation;
+orientation?: TabsOrientation;
 ```
 
 Specifies supported orientations for the tab screen.
@@ -112,28 +133,16 @@ Procedure for determining supported orientations:
    - if `orientation` is set to `'inherit'`, the parent component
      is queried.
 
-**Type:** [`TabsScreenOrientation`](#tabsscreenorientation)
+:::info
 
-:::note
-
-Exceptions to this procedure:
-- some components (like `Split.Host`) may choose not to query
-  its child components,
-- Stack v4 (legacy) implementation returns some supported orientations,
-  overriding orientation from the tab screen **unless** the Stack v4
-  screen has no explicit `screenOrientation` prop and
-  `featureFlags.experiment.iosOrientationInheritanceFixEnabled` is
-  enabled (the default), in which case it returns `'inherit'` and no
-  longer overrides the parent (see
-  [PR #4408](https://github.com/software-mansion/react-native-screens/pull/4408)).
+Some components (like [Split.Host](../../../split/index.mdx#host)) may choose not to query its
+child components.
 
 :::
 
 **Default:** `'inherit'`
 
-**See:** [UIInterfaceOrientationMask](https://developer.apple.com/documentation/uikit/uiinterfaceorientationmask)
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L104"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L111"}>
 #### preventNativeSelection {#screen-preventnativeselection}
 </ReferenceHeading>
 
@@ -145,7 +154,7 @@ When set to `true`, prevents native tab selection for this screen.
 
 **Default:** `false`
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L97"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L104"}>
 #### screenKey {#screen-screenkey}
 </ReferenceHeading>
 
@@ -153,9 +162,10 @@ When set to `true`, prevents native tab selection for this screen.
 screenKey: string;
 ```
 
-Identifies screen, e.g. when receiving onNativeFocusChange event.
+Identifies screen, e.g. when receiving
+[onTabSelected](#host-ontabselected) event.
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L146"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L151"}>
 #### specialEffects {#screen-specialeffects}
 </ReferenceHeading>
 
@@ -163,14 +173,10 @@ Identifies screen, e.g. when receiving onNativeFocusChange event.
 specialEffects?: TabsScreenSpecialEffects;
 ```
 
-Specifies which special effects (also known as microinteractions)
-are enabled for the tab screen.
+Specifies which special effects (also known as microinteractions) are
+enabled for the tab screen.
 
-**Type:** [`TabsScreenSpecialEffects`](#tabsscreenspecialeffects)
-
-**Default:** All special effects are enabled by default.
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L118"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L124"}>
 #### style {#screen-style}
 </ReferenceHeading>
 
@@ -178,11 +184,9 @@ are enabled for the tab screen.
 style?: StyleProp<TabsScreenStyleProps>;
 ```
 
-Style applied to the screen; only `backgroundColor` is used.
+Style of the tab screen.
 
-**Type:** `StyleProp`\<[`TabsScreenStyleProps`](#tabsscreenstyleprops)\>
-
-<ReferenceHeading platforms={[{"platform":"android","from":"26"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L202"}>
+<ReferenceHeading platforms={[{"platform":"android","from":"26"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L221"}>
 #### tabBarItemAccessibilityLabel {#screen-tabbaritemaccessibilitylabel}
 </ReferenceHeading>
 
@@ -190,9 +194,9 @@ Style applied to the screen; only `backgroundColor` is used.
 tabBarItemAccessibilityLabel?: string;
 ```
 
-accessibilityLabel for the TabBarItem.
+accessibilityLabel for the TabBarItem
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L196"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L215"}>
 #### tabBarItemTestID {#screen-tabbaritemtestid}
 </ReferenceHeading>
 
@@ -200,9 +204,9 @@ accessibilityLabel for the TabBarItem.
 tabBarItemTestID?: string;
 ```
 
-testID for the TabBarItem.
+testID for the TabBarItem
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L184"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L203"}>
 #### testID {#screen-testid}
 </ReferenceHeading>
 
@@ -210,9 +214,9 @@ testID for the TabBarItem.
 testID?: string;
 ```
 
-testID for the tab screen.
+testID for the [Tabs.Screen](#screen)
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L124"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L130"}>
 #### title {#screen-title}
 </ReferenceHeading>
 
@@ -222,4 +226,10 @@ title?: string;
 
 Title of the tab screen, displayed in the tab bar item.
 
-</div>
+[type:EmptyEventPayload]: ../../../../common-types/index.mdx#emptyeventpayload
+[type:NativeEventHandler]: ../../../../common-types/index.mdx#nativeeventhandler
+[type:StyleProp]: https://reactnative.dev/docs/style
+[type:TabsOrientation]: #tabsorientation
+[type:TabsScreenAnimation]: #tabsscreenanimation
+[type:TabsScreenSpecialEffects]: #tabsscreenspecialeffects
+[type:TabsScreenStyleProps]: #tabsscreenstyleprops

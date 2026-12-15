@@ -1,0 +1,16 @@
+<ReferenceHeading source={"src/components/stack/screen/StackScreen.types.ts#L46"}>
+#### StackScreenReplaceAnimation {#stackscreenreplaceanimation}
+</ReferenceHeading>
+
+```ts
+type StackScreenReplaceAnimation = "push" | "pop";
+```
+
+Animation a replace plays.
+
+The following values are supported:
+- `'pop'` — plays the outgoing screen's pop animation: the outgoing screen
+  leaves on top, as if it had been popped and the incoming screen had been
+  underneath.
+- `'push'` — plays the incoming screen's push animation: the incoming screen
+  covers the outgoing one, as if it had been pushed.

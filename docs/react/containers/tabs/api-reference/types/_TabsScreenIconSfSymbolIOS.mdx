@@ -1,0 +1,46 @@
+<ReferenceHeading source={"src/components/tabs/screen/TabsScreenIcon.types.ts#L72"}>
+#### TabsScreenIconSfSymbolIOS {#tabsscreeniconsfsymbolios}
+</ReferenceHeading>
+
+<CollapsibleDeclaration>
+
+```ts
+interface TabsScreenIconSfSymbolIOS
+  extends PlatformIconIOSSfSymbol { … }
+```
+
+```ts
+interface TabsScreenIconSfSymbolIOS
+  extends PlatformIconIOSSfSymbol {
+  renderingMode?: TabsPlatformIconSymbolRenderingModeIOS;
+}
+```
+
+</CollapsibleDeclaration>
+
+Tab bar item icon on iOS, from the SF Symbols set.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreenIcon.types.ts#L87"}>
+##### renderingMode {#tabsscreeniconsfsymbolios-renderingmode}
+</ReferenceHeading>
+
+```ts
+renderingMode?: TabsPlatformIconSymbolRenderingModeIOS;
+```
+
+How the tab bar renders this symbol.
+
+[icon](#screen-ios-icon) and
+[selectedIcon](#screen-ios-selectedicon) may use different
+values.
+
+:::tip
+
+Set `renderingMode` explicitly to be independent of the system behavior.
+
+:::
+
+**Default:** `'default'`
+
+[type:PlatformIconIOSSfSymbol]: ../../../../common-types/index.mdx#platformiconiossfsymbol
+[type:TabsPlatformIconSymbolRenderingModeIOS]: #tabsplatformiconsymbolrenderingmodeios

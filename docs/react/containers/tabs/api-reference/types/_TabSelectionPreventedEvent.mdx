@@ -1,8 +1,12 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L156"}>
+<ReferenceHeading source={"src/components/tabs/host/TabsHost.types.ts#L193"}>
 #### TabSelectionPreventedEvent {#tabselectionpreventedevent}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
+
+```ts
+type TabSelectionPreventedEvent = { … };
+```
 
 ```ts
 type TabSelectionPreventedEvent = {
@@ -12,10 +16,14 @@ type TabSelectionPreventedEvent = {
 };
 ```
 
-Payload of the event emitted when the native side prevents a tab selection
-because the target screen has `preventNativeSelection` enabled.
+</CollapsibleDeclaration>
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L168"}>
+Payload of the event emitted when the native side prevents a tab selection
+because the target screen has
+[preventNativeSelection](#screen-preventnativeselection)
+enabled.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L211"}>
 ##### preventedScreenKey {#tabselectionpreventedevent-preventedscreenkey}
 </ReferenceHeading>
 
@@ -25,7 +33,7 @@ preventedScreenKey: string;
 
 Screen key of the tab whose selection was prevented.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L164"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L205"}>
 ##### provenance {#tabselectionpreventedevent-provenance}
 </ReferenceHeading>
 
@@ -35,7 +43,7 @@ provenance: number;
 
 Provenance of the currently active navigation state.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L160"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L199"}>
 ##### selectedScreenKey {#tabselectionpreventedevent-selectedscreenkey}
 </ReferenceHeading>
 
@@ -44,5 +52,3 @@ selectedScreenKey: string;
 ```
 
 Screen key of the currently selected (active) tab.
-
-</div>

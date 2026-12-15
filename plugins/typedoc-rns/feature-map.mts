@@ -14,7 +14,7 @@ import type {
 export interface Component {
   /** The section's anchor and the folder of its part: `host` → `#host`, `host/_host.mdx`. */
   id: string;
-  /** The section heading: `Host`, `Column & Inspector`. */
+  /** The section heading: `Host`, `Column`. */
   label: string;
   /** The component's public props type; its members are the section. */
   props: string;
@@ -24,17 +24,29 @@ export interface Component {
    * (`Tabs.Host`).
    */
   merged: string[];
+  /**
+   * The type of the component's commands, which its `ref` prop holds as `Ref<…>`
+   * (`ref?: Ref<StackHeaderConfigRef>` → `'StackHeaderConfigRef'`). They render under
+   * `Commands` after the section's props, and the type leaves the Types list. Left out for a
+   * component without commands, also when its `ref` holds a native view.
+   */
+  commands?: string;
 }
 
 /** A component family: one docs page. */
 export interface Feature {
   /** The family's barrel in the library, passed to TypeDoc as an entry point. */
   entryPoint: string;
-  /** The family's name, used in error messages. */
+  /**
+   * The family's name: the title of the page `yarn gen:api` writes for it, and used in error
+   * messages.
+   */
   label: string;
   /**
    * The docs folder; its API reference is generated into `<dir>/api-reference` and
-   * imported by the hand-written page at `<dir>/index.mdx`.
+   * imported by the page at `<dir>/index.mdx`, which `yarn gen:api` writes when it is missing.
+   * A family with components has its dir under `react/containers/` or `react/components/`, the
+   * sidebar sections that list it (scripts/family-pages.mjs).
    */
   dir: string;
   /** The sections of its API reference, in page order; empty for Common Types. */
@@ -47,12 +59,17 @@ export interface Feature {
  */
 export type PageGroup = 'android' | 'ios';
 
-export const LIB_REPO = '../react-native-screens';
+/**
+ * The library checkout the reference is generated from: the sibling checkout, unless
+ * `yarn gen:api --ref` / `--lib` names another one (scripts/gen-api.mjs).
+ */
+export const LIB_REPO = process.env.RNS_LIB_REPO || '../react-native-screens';
 const LIB = `${LIB_REPO}/src`;
 
 /**
- * The families, keyed by TypeDoc module name — the entry point's path relative to the entry
- * points' common base, so `src/components/tabs/index.ts` is the module `components/tabs`.
+ * The families, keyed by TypeDoc module name — the entry point's path relative to the
+ * library's `src` (`displayBasePath` in typedoc.config.mjs), so `src/components/tabs/index.ts`
+ * is the module `components/tabs`.
  */
 export const FEATURES: Record<string, Feature> = {
   'components/stack': {
@@ -72,6 +89,7 @@ export const FEATURES: Record<string, Feature> = {
         label: 'HeaderConfig',
         props: 'StackHeaderConfigProps',
         merged: ['StackHeaderConfigPropsBase', 'HeaderConfig'],
+        commands: 'StackHeaderConfigRef',
       },
     ],
   },
@@ -94,18 +112,29 @@ export const FEATURES: Record<string, Feature> = {
       },
     ],
   },
-  // Split.Column and Split.Inspector share one props type, so they document as one section.
   'components/split': {
     entryPoint: `${LIB}/components/split/index.ts`,
     label: 'Split',
     dir: 'react/containers/split',
     components: [
-      { id: 'host', label: 'Host', props: 'SplitHostProps', merged: ['Host'] },
+      {
+        id: 'host',
+        label: 'Host',
+        props: 'SplitHostProps',
+        merged: ['Host'],
+        commands: 'SplitHostCommands',
+      },
       {
         id: 'column',
-        label: 'Column & Inspector',
-        props: 'SplitScreenProps',
-        merged: ['Column', 'Inspector'],
+        label: 'Column',
+        props: 'SplitColumnProps',
+        merged: ['Column'],
+      },
+      {
+        id: 'inspector',
+        label: 'Inspector',
+        props: 'SplitInspectorProps',
+        merged: ['Inspector'],
       },
     ],
   },
@@ -144,7 +173,77 @@ export const FEATURES: Record<string, Feature> = {
         id: 'form-sheet',
         label: 'FormSheet',
         props: 'FormSheetProps',
-        merged: ['FormSheet'],
+        merged: ['FormSheetPropsBase', 'FormSheet'],
+      },
+    ],
+  },
+  'components/modals/page-sheet': {
+    entryPoint: `${LIB}/components/modals/page-sheet/index.ts`,
+    label: 'PageSheet',
+    dir: 'react/components/page-sheet',
+    components: [
+      {
+        id: 'page-sheet',
+        label: 'PageSheet',
+        props: 'PageSheetProps',
+        merged: ['PageSheetPropsBase', 'PageSheet'],
+      },
+    ],
+  },
+  'components/modals/modal': {
+    entryPoint: `${LIB}/components/modals/modal/index.ts`,
+    label: 'Modal',
+    dir: 'react/components/modal',
+    components: [
+      {
+        id: 'modal',
+        label: 'Modal',
+        props: 'ModalProps',
+        merged: ['ModalPropsBase', 'Modal'],
+      },
+    ],
+  },
+  'components/modals/contained-modal': {
+    entryPoint: `${LIB}/components/modals/contained-modal/index.ts`,
+    label: 'ContainedModal',
+    dir: 'react/components/contained-modal',
+    components: [
+      {
+        id: 'provider',
+        label: 'ContainedModalProvider',
+        props: 'ContainedModalProviderProps',
+        merged: ['ContainedModalProvider'],
+      },
+      {
+        id: 'over-content',
+        label: 'ContainedModalOverContent',
+        props: 'ContainedModalOverContentProps',
+        merged: ['ContainedModalOverContent'],
+      },
+      {
+        id: 'replacing-content',
+        label: 'ContainedModalReplacingContent',
+        props: 'ContainedModalReplacingContentProps',
+        merged: ['ContainedModalReplacingContent'],
+      },
+    ],
+  },
+  'components/modals/full-screen-modal': {
+    entryPoint: `${LIB}/components/modals/full-screen-modal/index.ts`,
+    label: 'FullScreenModal',
+    dir: 'react/components/full-screen-modal',
+    components: [
+      {
+        id: 'over-content',
+        label: 'FullScreenModalOverContent',
+        props: 'FullScreenModalOverContentProps',
+        merged: ['FullScreenModalOverContent'],
+      },
+      {
+        id: 'replacing-content',
+        label: 'FullScreenModalReplacingContent',
+        props: 'FullScreenModalReplacingContentProps',
+        merged: ['FullScreenModalReplacingContent'],
       },
     ],
   },
@@ -157,7 +256,7 @@ export const FEATURES: Record<string, Feature> = {
         id: 'scroll-view-marker',
         label: 'ScrollViewMarker',
         props: 'ScrollViewMarkerProps',
-        merged: ['ScrollViewMarker'],
+        merged: ['ScrollViewMarkerPropsBase', 'ScrollViewMarker'],
       },
     ],
   },
@@ -210,25 +309,28 @@ export const TAG_PLATFORMS = [
 export type TagPlatform = (typeof TAG_PLATFORMS)[number];
 
 /**
- * One entry of a `@platform` tag: `ios >= 13` → `{ platform: 'ios', from: '13' }`,
- * `ios 13 - 18` → `{ platform: 'ios', from: '13', to: '18' }`.
+ * One entry of a `@platform` tag: `ios` → `{ platform: 'ios' }`,
+ * `ios >= 18` → `{ platform: 'ios', from: '18' }`,
+ * `ios <= 18` → `{ platform: 'ios', to: '18' }`,
+ * `ios 16 - 18` → `{ platform: 'ios', from: '16', to: '18' }`.
  */
-export type PlatformEntry = { platform: TagPlatform } & (
-  | { from?: undefined; to?: undefined }
-  | {
-      /** The first version the symbol works on. */
-      from: string;
-      /** The last version the symbol works on; only with a first one. */
-      to?: string;
-    }
-);
+export interface PlatformEntry {
+  platform: TagPlatform;
+  /** The first version the symbol works on; without it, the library's minimum. */
+  from?: string;
+  /**
+   * The last version the symbol works on, inclusive: `ios <= 18` covers every 18.x; without
+   * it, the newest one.
+   */
+  to?: string;
+}
 
 const VERSION = String.raw`\d+(?:\.\d+)*`;
 
-// `web`, `ios >= 18`, `ios 13 - 18`, `windows >= 10.0.17763`: lower case, one space on each
-// side of the operator, `>=` or `-`.
+// `web`, `ios >= 18`, `ios <= 18`, `ios 16 - 18`, `windows >= 10.0.17763`: lower case, one
+// space on each side of the operator, `>=`, `<=` or `-`.
 const PLATFORM_ENTRY = new RegExp(
-  `^([a-z]+)(?: >= (${VERSION})| (${VERSION}) - (${VERSION}))?$`,
+  `^([a-z]+)(?: >= (${VERSION})| <= (${VERSION})| (${VERSION}) - (${VERSION}))?$`,
 );
 
 /** Compares dotted versions part by part: `15.1` comes after `15`, `10.0.17763` after `10`. */
@@ -264,12 +366,13 @@ export function parsePlatformTag(text: string): {
     const match = PLATFORM_ENTRY.exec(entry);
     if (!match) {
       errors.push(
-        `"${entry}" is not \`<platform>\`, \`<platform> >= <version>\` or \`<platform> <version> - <version>\``,
+        `"${entry}" is not \`<platform>\`, \`<platform> >= <version>\`, \`<platform> <= <version>\` or \`<platform> <version> - <version>\``,
       );
       continue;
     }
-    const [, name, since, rangeFrom, rangeTo] = match;
+    const [, name, since, until, rangeFrom, rangeTo] = match;
     const from = since ?? rangeFrom;
+    const to = until ?? rangeTo;
     if (!TAG_PLATFORMS.includes(name as TagPlatform)) {
       errors.push(`"${name}" is not a platform (${TAG_PLATFORMS.join(', ')})`);
     } else if (entries.some(known => known.platform === name)) {
@@ -281,12 +384,11 @@ export function parsePlatformTag(text: string): {
     ) {
       errors.push(`"${entry}": the first version is not below the last`);
     } else {
-      const platform = name as TagPlatform;
-      entries.push(
-        from
-          ? { platform, from, ...(rangeTo && { to: rangeTo }) }
-          : { platform },
-      );
+      entries.push({
+        platform: name as TagPlatform,
+        ...(from && { from }),
+        ...(to && { to }),
+      });
     }
   }
   return { entries, errors };

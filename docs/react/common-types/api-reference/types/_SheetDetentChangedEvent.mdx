@@ -1,0 +1,29 @@
+<ReferenceHeading source={"src/components/modals/sheet/Sheet.types.ts#L11"}>
+#### SheetDetentChangedEvent {#sheetdetentchangedevent}
+</ReferenceHeading>
+
+<CollapsibleDeclaration>
+
+```ts
+interface SheetDetentChangedEvent { … }
+```
+
+```ts
+interface SheetDetentChangedEvent {
+  index: number;
+}
+```
+
+</CollapsibleDeclaration>
+
+Payload of the `onDetentChanged` event.
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/modals/sheet/Sheet.types.ts#L17"}>
+##### index {#sheetdetentchangedevent-index}
+</ReferenceHeading>
+
+```ts
+index: number;
+```
+
+Zero-based index of the detent the sheet settled at, in `detents`.

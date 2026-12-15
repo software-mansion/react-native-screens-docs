@@ -1,0 +1,48 @@
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/contained-modal/ContainedModal.types.ts#L22"}>
+### ContainedModalProvider {#provider}
+</ReferenceHeading>
+
+:::warning
+
+This API is experimental. It may change in a breaking way — or be removed entirely — in any release.
+
+:::
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/contained-modal/ContainedModal.types.ts#L28"}>
+#### children {#provider-children}
+</ReferenceHeading>
+
+```ts
+children?: ReactNode;
+```
+
+Content the matched contained modals present over or in place of.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/contained-modal/ContainedModal.types.ts#L39"}>
+#### containerId {#provider-containerid}
+</ReferenceHeading>
+
+```ts
+containerId: string;
+```
+
+Identifies this provider; a modal targets it through `targetContainerId`.
+
+Must be unique among the providers on a modal's ancestor chain (two
+providers in unrelated subtrees may share an id). Must not be empty.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/contained-modal/ContainedModal.types.ts#L50"}>
+#### style {#provider-style}
+</ReferenceHeading>
+
+```ts
+style?: StyleProp<ViewStyle>;
+```
+
+Style applied to the provider's host view.
+
+The provider is a regular container whose bounds define the area a
+matched contained modal is presented in.
+
+[type:StyleProp]: https://reactnative.dev/docs/style
+[type:ViewStyle]: https://reactnative.dev/docs/view-style-props

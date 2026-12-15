@@ -1,0 +1,47 @@
+<ReferenceHeading source={"src/components/split/SplitHost.types.ts#L286"}>
+#### Commands {#host-commands}
+</ReferenceHeading>
+
+Commands of [Split.Host](#host), available through its `ref`.
+
+**Type:** `SplitHostCommands`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L303"}>
+##### hide {#host-commands-hide}
+</ReferenceHeading>
+
+```ts
+hide: (column: SplitSidebarColumn) => void;
+```
+
+Hides a sidebar column using UIKit's native transition to the closest
+supported display mode. UIKit does not support hiding the secondary column.
+
+**See:** [UISplitViewController.hide(\_:)](https://developer.apple.com/documentation/uikit/uisplitviewcontroller/hide(_:))
+
+**Parameters:**
+
+- `column`: [`SplitSidebarColumn`](#splitsidebarcolumn) — The sidebar column to hide.
+
+**Returns:** `void`
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/split/SplitHost.types.ts#L294"}>
+##### show {#host-commands-show}
+</ReferenceHeading>
+
+```ts
+show: (column: SplitNavigableColumn) => void;
+```
+
+Shows a column.
+
+**See:** [UISplitViewController.show(\_:)](https://developer.apple.com/documentation/uikit/uisplitviewcontroller/show(_:))
+
+**Parameters:**
+
+- `column`: [`SplitNavigableColumn`](#splitnavigablecolumn) — The column to show.
+
+**Returns:** `void`
+
+[type:SplitNavigableColumn]: #splitnavigablecolumn
+[type:SplitSidebarColumn]: #splitsidebarcolumn

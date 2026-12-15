@@ -1,25 +1,31 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L42"}>
+<ReferenceHeading source={"src/components/tabs/screen/TabsScreen.types.ts#L39"}>
 #### TabsScreenStyleProps {#tabsscreenstyleprops}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
+
+```ts
+type TabsScreenStyleProps = { … };
+```
 
 ```ts
 type TabsScreenStyleProps = {
-  backgroundColor?: ColorValue;
+  backgroundColor?: ViewStyle["backgroundColor"];
 };
 ```
 
-Style overrides for a [Tabs.Screen](#screen).
+</CollapsibleDeclaration>
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.types.ts#L46"}>
+Style of a [Tabs.Screen](#screen).
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.types.ts#L45"}>
 ##### backgroundColor {#tabsscreenstyleprops-backgroundcolor}
 </ReferenceHeading>
 
 ```ts
-backgroundColor?: ColorValue;
+backgroundColor?: ViewStyle["backgroundColor"];
 ```
 
-Specifies the background color of the tab screen.
+Background color of the tab screen.
 
-</div>
+[type:ViewStyle]: https://reactnative.dev/docs/view-style-props

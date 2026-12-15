@@ -102,6 +102,15 @@ classes are CSS-module hashes (`codeBlockContent_xxxx`), hence the substring mat
   margin-right: 1em;
 }
 
+/*
+The version banner with square corners, like the admonitions. t-rex-ui gives every alert its
+offset shadow, but squares only its own admonitions, so the banner would keep Infima's rounded
+corners.
+*/
+.theme-doc-version-banner {
+  border-radius: 0;
+}
+
 .theme-doc-version-badge {
   color: var(--swm-version-badge);
   background: var(--swm-version-badge-background);

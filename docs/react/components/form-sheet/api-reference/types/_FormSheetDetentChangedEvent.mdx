@@ -1,19 +1,13 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/modals/form-sheet/FormSheet.types.ts#L16"}>
+<ReferenceHeading source={"src/components/modals/form-sheet/FormSheet.types.ts#L19"}>
 #### FormSheetDetentChangedEvent {#formsheetdetentchangedevent}
 </ReferenceHeading>
 
-<div className="reference-entry">
-
-Payload of the event emitted when the sheet settles at a new detent.
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/modals/form-sheet/FormSheet.types.ts#L20"}>
-##### index {#formsheetdetentchangedevent-index}
-</ReferenceHeading>
-
 ```ts
-index: number;
+type FormSheetDetentChangedEvent = SheetDetentChangedEvent;
 ```
 
-Index of the newly selected detent in the `detents` array.
+Payload of the form sheet's `onDetentChanged` event.
 
-</div>
+See [SheetDetentChangedEvent](../../../../common-types/index.mdx#sheetdetentchangedevent) for its fields.
+
+[type:SheetDetentChangedEvent]: ../../../../common-types/index.mdx#sheetdetentchangedevent

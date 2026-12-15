@@ -1,10 +1,8 @@
-<ReferenceHeading section platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L49"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L59"}>
 ### Screen {#screen}
 </ReferenceHeading>
 
-<div className="reference-entry">
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L63"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L78"}>
 #### activityMode {#screen-activitymode}
 </ReferenceHeading>
 
@@ -12,11 +10,42 @@
 activityMode: StackScreenActivityMode;
 ```
 
-Specifies whether the screen's content is attached to the native view hierarchy.
+Whether the screen is on the native stack.
 
-**Type:** [`StackScreenActivityMode`](#stackscreenactivitymode)
+Changing it to `'attached'` pushes the screen and changing it to
+`'detached'` pops it. Only the topmost attached screen can be popped,
+and at least one screen must stay attached.
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L55"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/screen/StackScreen.types.ts#L172"}>
+#### animation {#screen-animation}
+</ReferenceHeading>
+
+```ts
+animation?: StackScreenAnimation;
+```
+
+Transition played when this screen is pushed onto the stack and when it is
+popped.
+
+The value on the incoming screen drives a push; the value on the outgoing
+screen drives a pop, including the predictive back gesture. A replace
+plays the pop animation of the outgoing screen or the push animation of
+the incoming one, see
+[replaceAnimation](#screen-replaceanimation). Changing it
+on the top screen takes effect for the next pop.
+
+:::note
+
+This is an implementation detail and may change. A value the native side
+cannot use (an unknown name, an option a preset does not accept, a bezier
+with `x` outside `[0, 1]`, a non-positive duration or distance) logs a
+warning and falls back to `default`.
+
+:::
+
+**Default:** `'default'`
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L65"}>
 #### children {#screen-children}
 </ReferenceHeading>
 
@@ -24,33 +53,29 @@ Specifies whether the screen's content is attached to the native view hierarchy.
 children?: ViewProps["children"];
 ```
 
-Content rendered inside the stack screen.
+Content of the screen.
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L83"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L101"}>
 #### onDidAppear {#screen-ondidappear}
 </ReferenceHeading>
 
 ```ts
-onDidAppear?: StackScreenEventHandler<EmptyEventPayload>;
+onDidAppear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the screen did appear.
+Called when the screen has appeared.
 
-**Type:** [`StackScreenEventHandler`](#stackscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L95"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L113"}>
 #### onDidDisappear {#screen-ondiddisappear}
 </ReferenceHeading>
 
 ```ts
-onDidDisappear?: StackScreenEventHandler<EmptyEventPayload>;
+onDidDisappear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the screen did disappear.
+Called when the screen has disappeared.
 
-**Type:** [`StackScreenEventHandler`](#stackscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L102"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L120"}>
 #### onDismiss {#screen-ondismiss}
 </ReferenceHeading>
 
@@ -58,11 +83,10 @@ A callback that gets invoked when the screen did disappear.
 onDismiss?: StackScreenDismissHandler;
 ```
 
-A callback that gets invoked when the screen is dismissed.
+Called when the screen was popped because its
+[activityMode](#screen-activitymode) became `'detached'`.
 
-**Type:** [`StackScreenDismissHandler`](#stackscreendismisshandler)
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L108"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L132"}>
 #### onNativeDismiss {#screen-onnativedismiss}
 </ReferenceHeading>
 
@@ -70,47 +94,46 @@ A callback that gets invoked when the screen is dismissed.
 onNativeDismiss?: StackScreenDismissHandler;
 ```
 
-A callback that gets invoked when the screen is dismissed natively.
+Called when the user dismissed the screen natively, such as with the back
+button or the back gesture, while it was still `'attached'`.
 
-**Type:** [`StackScreenDismissHandler`](#stackscreendismisshandler)
+The screen is no longer on the native stack: remove it from your state
+instead of changing its
+[activityMode](#screen-activitymode) to `'detached'`.
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L114"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/screen/StackScreen.types.ts#L140"}>
 #### onNativeDismissPrevented {#screen-onnativedismissprevented}
 </ReferenceHeading>
 
 ```ts
-onNativeDismissPrevented?: StackScreenEventHandler<EmptyEventPayload>;
+onNativeDismissPrevented?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when a native dismissal is prevented.
+Called when the user tries to dismiss the screen natively, but
+[preventNativeDismiss](#screen-preventnativedismiss) stops
+it.
 
-**Type:** [`StackScreenEventHandler`](#stackscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L77"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L95"}>
 #### onWillAppear {#screen-onwillappear}
 </ReferenceHeading>
 
 ```ts
-onWillAppear?: StackScreenEventHandler<EmptyEventPayload>;
+onWillAppear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the screen will appear.
+Called when the screen is about to appear.
 
-**Type:** [`StackScreenEventHandler`](#stackscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L89"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L107"}>
 #### onWillDisappear {#screen-onwilldisappear}
 </ReferenceHeading>
 
 ```ts
-onWillDisappear?: StackScreenEventHandler<EmptyEventPayload>;
+onWillDisappear?: NativeEventHandler<EmptyEventPayload>;
 ```
 
-A callback that gets invoked when the screen will disappear.
+Called when the screen is about to disappear.
 
-**Type:** [`StackScreenEventHandler`](#stackscreeneventhandler)\<[`EmptyEventPayload`](../../../../common-types/index.mdx#emptyeventpayload)\>
-
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L124"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/screen/StackScreen.types.ts#L150"}>
 #### preventNativeDismiss {#screen-preventnativedismiss}
 </ReferenceHeading>
 
@@ -118,9 +141,25 @@ A callback that gets invoked when the screen will disappear.
 preventNativeDismiss?: boolean;
 ```
 
-When set to `true`, prevents the screen from being dismissed natively.
+Prevents the user from dismissing the screen natively with the header
+back button or the system back.
 
-<ReferenceHeading platforms={[{"platform":"android","from":"21"},{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/screen/StackScreen.types.ts#L69"}>
+**Default:** `false`
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/screen/StackScreen.types.ts#L180"}>
+#### replaceAnimation {#screen-replaceanimation}
+</ReferenceHeading>
+
+```ts
+replaceAnimation?: StackScreenReplaceAnimation;
+```
+
+Which animation a replace plays when this screen is the one replacing the
+top of the stack.
+
+**Default:** `'pop'`
+
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/stack/screen/StackScreen.types.ts#L87"}>
 #### screenKey {#screen-screenkey}
 </ReferenceHeading>
 
@@ -128,6 +167,14 @@ When set to `true`, prevents the screen from being dismissed natively.
 screenKey: string;
 ```
 
-Identifies the screen within the stack.
+Key that identifies the screen.
 
-</div>
+It must be unique within the stack and must not change.
+
+[type:EmptyEventPayload]: ../../../../common-types/index.mdx#emptyeventpayload
+[type:NativeEventHandler]: ../../../../common-types/index.mdx#nativeeventhandler
+[type:StackScreenActivityMode]: #stackscreenactivitymode
+[type:StackScreenAnimation]: #stackscreenanimation
+[type:StackScreenDismissHandler]: #stackscreendismisshandler
+[type:StackScreenReplaceAnimation]: #stackscreenreplaceanimation
+[type:ViewProps]: https://reactnative.dev/docs/view#props

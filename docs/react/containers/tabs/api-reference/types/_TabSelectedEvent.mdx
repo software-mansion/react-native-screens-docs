@@ -1,8 +1,12 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L85"}>
+<ReferenceHeading source={"src/components/tabs/host/TabsHost.types.ts#L95"}>
 #### TabSelectedEvent {#tabselectedevent}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
+
+```ts
+type TabSelectedEvent = { … };
+```
 
 ```ts
 type TabSelectedEvent = {
@@ -14,12 +18,15 @@ type TabSelectedEvent = {
 };
 ```
 
+</CollapsibleDeclaration>
+
 Payload of the event emitted when a tab selection occurs on the native side.
 
 This event is emitted both for user-initiated and programmatic tab changes.
-It carries the resulting navigation state along with metadata about the selection context.
+It carries the resulting navigation state along with metadata about the
+selection context.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L105"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L126"}>
 ##### actionOrigin {#tabselectedevent-actionorigin}
 </ReferenceHeading>
 
@@ -29,9 +36,7 @@ actionOrigin: TabSelectionActionOrigin;
 
 Origin (actor) that requested this tab transition.
 
-**Type:** [`TabSelectionActionOrigin`](#tabselectionactionorigin)
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L101"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L120"}>
 ##### hasTriggeredSpecialEffect {#tabselectedevent-hastriggeredspecialeffect}
 </ReferenceHeading>
 
@@ -39,9 +44,10 @@ Origin (actor) that requested this tab transition.
 hasTriggeredSpecialEffect: boolean;
 ```
 
-Whether the selection triggered a special effect (e.g. scroll-to-top on repeated selection).
+Whether the selection triggered a special effect (e.g. scroll-to-top on
+repeated selection).
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L97"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L113"}>
 ##### isRepeated {#tabselectedevent-isrepeated}
 </ReferenceHeading>
 
@@ -51,7 +57,7 @@ isRepeated: boolean;
 
 Whether the same tab that was already selected has been selected again.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L93"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L107"}>
 ##### provenance {#tabselectedevent-provenance}
 </ReferenceHeading>
 
@@ -61,7 +67,7 @@ provenance: number;
 
 Provenance of the navigation state after the selection.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.types.ts#L89"}>
+<ReferenceHeading platforms={[{"platform":"android"},{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.types.ts#L101"}>
 ##### selectedScreenKey {#tabselectedevent-selectedscreenkey}
 </ReferenceHeading>
 
@@ -71,4 +77,4 @@ selectedScreenKey: string;
 
 Screen key of the newly selected tab.
 
-</div>
+[type:TabSelectionActionOrigin]: #tabselectionactionorigin

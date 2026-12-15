@@ -1,0 +1,21 @@
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L186"}>
+#### StackHeaderItemAxisBehaviorIOS {#stackheaderitemaxisbehaviorios}
+</ReferenceHeading>
+
+```ts
+type StackHeaderItemAxisBehaviorIOS = "automatic" | "horizontalOnly" | "verticalPreferred";
+```
+
+Bar axes a header item supports.
+
+The system can show a vertical bar next to the horizontal navigation bar,
+for example on iPhone Duo.
+
+The following values are supported:
+- `'automatic'` — the system decides from the item's content.
+- `'horizontalOnly'` — the item stays in the horizontal bar and is hidden
+  when no horizontal bar is present.
+- `'verticalPreferred'` — the item prefers the vertical bar when both bars
+  are present.
+
+**See:** [UIBarButtonItem.axisBehavior](https://developer.apple.com/documentation/uikit/uibarbuttonitem/axisbehavior-swift.property)

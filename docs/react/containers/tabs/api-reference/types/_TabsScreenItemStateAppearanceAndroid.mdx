@@ -1,12 +1,25 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.android.types.ts#L25"}>
+<ReferenceHeading source={"src/components/tabs/screen/TabsScreen.android.types.ts#L29"}>
 #### TabsScreenItemStateAppearanceAndroid {#tabsscreenitemstateappearanceandroid}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Appearance of an Android tab bar item in a single state.
+```ts
+interface TabsScreenItemStateAppearanceAndroid { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.android.types.ts#L33"}>
+```ts
+interface TabsScreenItemStateAppearanceAndroid {
+  tabBarItemTitleFontColor?: ColorValue;
+  tabBarItemIconColor?: ColorValue;
+}
+```
+
+</CollapsibleDeclaration>
+
+Colors of tab bar items in one state.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/tabs/screen/TabsScreen.android.types.ts#L43"}>
 ##### tabBarItemIconColor {#tabsscreenitemstateappearanceandroid-tabbaritemiconcolor}
 </ReferenceHeading>
 
@@ -16,7 +29,9 @@ tabBarItemIconColor?: ColorValue;
 
 Specifies the icon color for each tab bar item.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.android.types.ts#L29"}>
+**Default:** A color from the default Material 3 theme is used.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/tabs/screen/TabsScreen.android.types.ts#L36"}>
 ##### tabBarItemTitleFontColor {#tabsscreenitemstateappearanceandroid-tabbaritemtitlefontcolor}
 </ReferenceHeading>
 
@@ -26,4 +41,6 @@ tabBarItemTitleFontColor?: ColorValue;
 
 Specifies the font color used for the title of each tab bar item.
 
-</div>
+**Default:** A color from the default Material 3 theme is used.
+
+[type:ColorValue]: https://reactnative.dev/docs/colors

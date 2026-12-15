@@ -1,26 +1,34 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L165"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L358"}>
 #### StackHeaderFixedSpacerItemIOS {#stackheaderfixedspaceritemios}
 </ReferenceHeading>
 
-<div className="reference-entry">
-
-A fixed-size spacer item for visual separation of header items.
-
-Separates items defined in [leadingItems](#header-config-ios-leadingitems)
-and [trailingItems](#header-config-ios-trailingitems). The fixed size spacing works
-for iOS 18 and below, for iOS 26 it only splits liquid glass bubble for two adjacent items.
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L169"}>
-##### id {#stackheaderfixedspaceritemios-id}
-</ReferenceHeading>
+<CollapsibleDeclaration>
 
 ```ts
-id: string;
+interface StackHeaderFixedSpacerItemIOS
+  extends StackHeaderItemBaseIOS { … }
 ```
 
-A unique identifier within the screen header.
+```ts
+interface StackHeaderFixedSpacerItemIOS
+  extends StackHeaderItemBaseIOS {
+  type: "spacer";
+  sizing: "fixed";
+  width: number;
+}
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L177"}>
+</CollapsibleDeclaration>
+
+A fixed-width spacer item for visual separation of items.
+
+Separates items defined in
+[leadingItems](#header-config-ios-leadingitems) and
+[trailingItems](#header-config-ios-trailingitems). The fixed
+size spacing works for iOS 18 and below, for iOS 26 it only splits liquid
+glass bubble for two adjacent items.
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L370"}>
 ##### sizing {#stackheaderfixedspaceritemios-sizing}
 </ReferenceHeading>
 
@@ -30,7 +38,7 @@ sizing: "fixed";
 
 Marks this object as a fixed-size spacer definition.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L173"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L364"}>
 ##### type {#stackheaderfixedspaceritemios-type}
 </ReferenceHeading>
 
@@ -40,7 +48,7 @@ type: "spacer";
 
 Marks this object as a spacer definition.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L181"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L376"}>
 ##### width {#stackheaderfixedspaceritemios-width}
 </ReferenceHeading>
 
@@ -50,4 +58,4 @@ width: number;
 
 Specifies space width between adjacent header items.
 
-</div>
+[type:StackHeaderItemBaseIOS]: #stackheaderitembaseios

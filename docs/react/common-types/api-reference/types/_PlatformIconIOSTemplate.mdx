@@ -1,32 +1,42 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L140"}>
+<ReferenceHeading source={"src/components/shared/types.ts#L199"}>
 #### PlatformIconIOSTemplate {#platformiconiostemplate}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
 ```ts
-type PlatformIconIOSTemplate = {
-  templateSource: ImageSourcePropType;
-  type: "templateSource";
-};
+interface PlatformIconIOSTemplate { … }
 ```
 
-Icon backed by a template image source, rendered with the component's tint.
+```ts
+interface PlatformIconIOSTemplate {
+  type: "templateSource";
+  templateSource: ImageSource;
+}
+```
 
-Discriminated by `type: 'templateSource'`.
+</CollapsibleDeclaration>
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L149"}>
+Icon loaded from an image source and rendered as a template image.
+
+The colors of the image are ignored and only its alpha channel is used, so
+the icon is drawn in the current tint color.
+
+**See:** [UIImage.RenderingMode.alwaysTemplate](https://developer.apple.com/documentation/uikit/uiimage/renderingmode/alwaystemplate)
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/shared/types.ts#L212"}>
 ##### templateSource {#platformiconiostemplate-templatesource}
 </ReferenceHeading>
 
 ```ts
-templateSource: ImageSourcePropType;
+templateSource: ImageSource;
 ```
 
-The image to render as a template, in any form `Image`'s `source` accepts. Its
-shape is used as a mask; the color comes from the component's tint.
+Image source the icon is loaded from.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L144"}>
+**See:** [React Native: ImageSource](https://reactnative.dev/docs/image#imagesource)
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/shared/types.ts#L205"}>
 ##### type {#platformiconiostemplate-type}
 </ReferenceHeading>
 
@@ -34,6 +44,6 @@ shape is used as a mask; the color comes from the component's tint.
 type: "templateSource";
 ```
 
-Discriminant selecting the template-image variant.
+Kind of the icon.
 
-</div>
+[type:ImageSource]: https://reactnative.dev/docs/image#imagesource

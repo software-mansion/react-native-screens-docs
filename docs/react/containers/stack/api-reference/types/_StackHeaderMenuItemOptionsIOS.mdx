@@ -1,26 +1,38 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L14"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L23"}>
 #### StackHeaderMenuItemOptionsIOS {#stackheadermenuitemoptionsios}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
+
+```ts
+interface StackHeaderMenuItemOptionsIOS { … }
+```
+
+```ts
+interface StackHeaderMenuItemOptionsIOS {
+  title?: string;
+  icon?: StackPlatformIconIOS;
+  toggleState?: boolean;
+}
+```
+
+</CollapsibleDeclaration>
 
 Options for updating a menu action (leaf item) at runtime.
 
 Omitted keys preserve current values. Explicit `undefined` resets to default.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L22"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L35"}>
 ##### icon {#stackheadermenuitemoptionsios-icon}
 </ReferenceHeading>
 
 ```ts
-icon?: PlatformIconIOS;
+icon?: StackPlatformIconIOS;
 ```
 
 New icon for the menu action.
 
-**Type:** [`PlatformIconIOS`](../../../../common-types/index.mdx#platformiconios)
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L18"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L29"}>
 ##### title {#stackheadermenuitemoptionsios-title}
 </ReferenceHeading>
 
@@ -30,7 +42,7 @@ title?: string;
 
 New title for the menu action.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L31"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L46"}>
 ##### toggleState {#stackheadermenuitemoptionsios-togglestate}
 </ReferenceHeading>
 
@@ -44,4 +56,4 @@ When inside a single selection hierarchy, setting `true` deselects the
 previously selected item and selects this one. Setting `false` is a noop
 in this case - only has effect for regular toggles.
 
-</div>
+[type:StackPlatformIconIOS]: #stackplatformiconios

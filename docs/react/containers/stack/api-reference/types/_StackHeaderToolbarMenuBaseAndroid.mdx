@@ -1,12 +1,29 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L377"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L459"}>
 #### StackHeaderToolbarMenuBaseAndroid {#stackheadertoolbarmenubaseandroid}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Base fields describing one level of the toolbar menu.
+```ts
+interface StackHeaderToolbarMenuBaseAndroid { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L390"}>
+```ts
+interface StackHeaderToolbarMenuBaseAndroid {
+  groups?: StackHeaderToolbarMenuGroupAndroid[];
+  children?: StackHeaderToolbarMenuElementAndroid[];
+}
+```
+
+</CollapsibleDeclaration>
+
+Elements and groups of one level of the toolbar menu.
+
+The top level is set with
+[toolbarMenu](#header-config-android-toolbarmenu); each
+[submenu](#stackheadertoolbarmenuandroid) holds the next level.
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L477"}>
 ##### children {#stackheadertoolbarmenubaseandroid-children}
 </ReferenceHeading>
 
@@ -16,9 +33,7 @@ children?: StackHeaderToolbarMenuElementAndroid[];
 
 Menu elements displayed in the toolbar menu.
 
-**Type:** [`StackHeaderToolbarMenuElementAndroid[]`](#stackheadertoolbarmenuelementandroid)
-
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L386"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L471"}>
 ##### groups {#stackheadertoolbarmenubaseandroid-groups}
 </ReferenceHeading>
 
@@ -28,10 +43,10 @@ groups?: StackHeaderToolbarMenuGroupAndroid[];
 
 Group definitions for items in this menu level.
 
-Groups enable selection behavior (single or multi-toggle) for
-items that share the same `groupId`. A group is scoped to the
-menu level it is defined in — groups cannot span submenus.
+Groups enable selection behavior (single or multi-toggle) for items that
+share the same [groupId](#stackheadertoolbarmenuitemandroid-groupid).
+A group is scoped to the menu level it is defined in — groups cannot span
+submenus.
 
-**Type:** [`StackHeaderToolbarMenuGroupAndroid[]`](#stackheadertoolbarmenugroupandroid)
-
-</div>
+[type:StackHeaderToolbarMenuElementAndroid]: #stackheadertoolbarmenuelementandroid
+[type:StackHeaderToolbarMenuGroupAndroid]: #stackheadertoolbarmenugroupandroid

@@ -1,13 +1,26 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L457"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L565"}>
 #### StackHeaderToolbarMenuElementUpdateAndroid {#stackheadertoolbarmenuelementupdateandroid}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-A single toolbar menu update: the target element's `id` plus the options to
-apply to it.
+```ts
+interface StackHeaderToolbarMenuElementUpdateAndroid { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L461"}>
+```ts
+interface StackHeaderToolbarMenuElementUpdateAndroid {
+  id: string;
+  options: StackHeaderToolbarMenuElementOptionsAndroid;
+}
+```
+
+</CollapsibleDeclaration>
+
+Update of one toolbar menu element, passed to
+[updateToolbarMenuElements](#header-config-commands-android-updatetoolbarmenuelements).
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L571"}>
 ##### id {#stackheadertoolbarmenuelementupdateandroid-id}
 </ReferenceHeading>
 
@@ -17,7 +30,7 @@ id: string;
 
 The ID of the menu element to update.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L465"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L577"}>
 ##### options {#stackheadertoolbarmenuelementupdateandroid-options}
 </ReferenceHeading>
 
@@ -27,6 +40,4 @@ options: StackHeaderToolbarMenuElementOptionsAndroid;
 
 Options to apply to the menu element.
 
-**Type:** [`StackHeaderToolbarMenuElementOptionsAndroid`](#stackheadertoolbarmenuelementoptionsandroid)
-
-</div>
+[type:StackHeaderToolbarMenuElementOptionsAndroid]: #stackheadertoolbarmenuelementoptionsandroid

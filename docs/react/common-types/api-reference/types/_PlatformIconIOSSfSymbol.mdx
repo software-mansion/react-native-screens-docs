@@ -1,21 +1,27 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L158"}>
+<ReferenceHeading source={"src/components/shared/types.ts#L220"}>
 #### PlatformIconIOSSfSymbol {#platformiconiossfsymbol}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
 ```ts
-type PlatformIconIOSSfSymbol = {
-  name: string;
-  type: "sfSymbol";
-};
+interface PlatformIconIOSSfSymbol { … }
 ```
 
-Icon backed by an SF Symbol, referenced by `name`.
+```ts
+interface PlatformIconIOSSfSymbol {
+  type: "sfSymbol";
+  name: string;
+}
+```
 
-Discriminated by `type: 'sfSymbol'`.
+</CollapsibleDeclaration>
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L166"}>
+Icon from the SF Symbols set.
+
+**See:** [SF Symbols](https://developer.apple.com/sf-symbols/)
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/shared/types.ts#L232"}>
 ##### name {#platformiconiossfsymbol-name}
 </ReferenceHeading>
 
@@ -23,9 +29,9 @@ Discriminated by `type: 'sfSymbol'`.
 name: string;
 ```
 
-Name of the SF Symbol, as listed in Apple's SF Symbols app (e.g. `'star.fill'`).
+Name of the SF Symbol, for example `'magnifyingglass'`.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/shared/types.ts#L162"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/shared/types.ts#L226"}>
 ##### type {#platformiconiossfsymbol-type}
 </ReferenceHeading>
 
@@ -33,6 +39,4 @@ Name of the SF Symbol, as listed in Apple's SF Symbols app (e.g. `'star.fill'`).
 type: "sfSymbol";
 ```
 
-Discriminant selecting the SF Symbol variant.
-
-</div>
+Kind of the icon.

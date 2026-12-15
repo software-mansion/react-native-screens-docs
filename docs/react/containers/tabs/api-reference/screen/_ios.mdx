@@ -2,14 +2,38 @@ import Anchor from '@theme/MDXComponents/A';
 
 <Anchor id="screen-ios" />
 
-<div className="reference-entry reference-entry--continued">
+<ReferenceHeading platforms={[{"platform":"ios","from":"26.1"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L407"}>
+#### ios.automaticallyActivatesSearch {#screen-ios-automaticallyactivatessearch}
+</ReferenceHeading>
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L291"}>
+```ts
+automaticallyActivatesSearch?: boolean;
+```
+
+Specifies whether selecting this tab automatically activates its search
+field.
+
+When enabled, selecting the search tab immediately activates the search
+field. Cancelling the search restores the previously selected tab.
+
+:::info
+
+Effective only for tab screens with [role](#screen-ios-role)
+set to `'search'` and only when a search bar is configured in the header
+of the screen stack nested in this tab.
+
+:::
+
+**Default:** `false`
+
+**See:** [UISearchTab.automaticallyActivatesSearch](https://developer.apple.com/documentation/uikit/uisearchtab/automaticallyactivatessearch)
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L439"}>
 #### ios.experimental\_userInterfaceStyle {#screen-ios-experimental_userinterfacestyle}
 </ReferenceHeading>
 
 ```ts
-experimental_userInterfaceStyle?: UserInterfaceStyle;
+experimental_userInterfaceStyle?: TabsUserInterfaceStyle;
 ```
 
 :::warning
@@ -20,36 +44,40 @@ This API is experimental. It may change in a breaking way — or be removed enti
 
 Allows to override system appearance for the tab bar.
 
-Consider using `colorScheme` on `Tabs.Host` instead.
+:::info
 
-**Type:** [`UserInterfaceStyle`](../../../../common-types/index.mdx#userinterfacestyle)
+Does not support dynamic changes to the prop value for the currently
+visible screen.
 
-:::note
+:::
 
-Does not support dynamic changes to the prop value for the currently visible screen.
+:::tip
+
+Consider using [colorScheme](#host-colorscheme) on
+[Tabs.Host](#host) instead.
 
 :::
 
 **Default:** `'unspecified'`
 
-**See:** [UIUserInterfaceStyle](https://developer.apple.com/documentation/uikit/uiuserinterfacestyle)
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L234"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L304"}>
 #### ios.icon {#screen-ios-icon}
 </ReferenceHeading>
 
 ```ts
-icon?: PlatformIconIOS;
+icon?: TabsScreenIconIOS;
 ```
 
 Specifies the icon for the tab bar item.
 
-If no `selectedIcon` is provided, this icon will also
-be used as the selected state icon.
+The `type` field selects the kind of the icon. For an `'sfSymbol'` icon, if
+no system symbol matches the name, a custom symbol with that name from the
+app's asset catalog is used.
 
-**Type:** [`PlatformIconIOS`](../../../../common-types/index.mdx#platformiconios)
+If no [selectedIcon](#screen-ios-selectedicon) is provided,
+this icon will also be used as the selected state icon.
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L276"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L423"}>
 #### ios.overrideScrollViewContentInsetAdjustmentBehavior {#screen-ios-overridescrollviewcontentinsetadjustmentbehavior}
 </ReferenceHeading>
 
@@ -57,20 +85,59 @@ be used as the selected state icon.
 overrideScrollViewContentInsetAdjustmentBehavior?: boolean;
 ```
 
-Specifies if `contentInsetAdjustmentBehavior` of first ScrollView
-in first descendant chain from tab screen should be overridden back from `never`
-to `automatic`.
+Specifies if `contentInsetAdjustmentBehavior` of first ScrollView in first
+descendant chain from tab screen should be overridden back from `'never'`
+to `'automatic'`.
 
-By default, `react-native`'s ScrollView has `contentInsetAdjustmentBehavior`
-set to `never` instead of UIKit-default (which is `automatic`). This
-prevents ScrollViews from respecting navigation bar insets.
-When this prop is set to `true`, `automatic` behavior is reverted.
-
-Supported only on Fabric.
+By default, `react-native`'s ScrollView has
+`contentInsetAdjustmentBehavior` set to `'never'` instead of UIKit-default
+(which is `'automatic'`). This prevents ScrollViews from respecting
+navigation bar insets. When this prop is set to `true`, `'automatic'`
+behavior is reverted.
 
 **Default:** `true`
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L224"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26.1"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L389"}>
+#### ios.role {#screen-ios-role}
+</ReferenceHeading>
+
+```ts
+role?: TabsScreenRole;
+```
+
+Gives this tab a system role. Currently the only role is `'search'`,
+which marks the tab as the system search tab.
+
+This prop relies on the `UITab` API. A tab screen with `role: 'search'` is
+backed natively by `UISearchTab`, which enables the system search behavior:
+[automaticallyActivatesSearch](#screen-ios-automaticallyactivatessearch)
+and the detached trailing placement UIKit gives search tabs. Behavior
+differs between OS versions: iOS 26.x detaches `UISearchTab`
+unconditionally, iOS 27.0 only while `automaticallyActivatesSearch` is
+enabled. On iOS 27+ the detached (prominent) placement can be given to any
+tab instead through
+[ios.prominentScreenKey](#host-ios-prominentscreenkey) on
+[Tabs.Host](#host).
+
+:::tip
+
+This prop does not affect the tab bar item's icon or title - combine it
+with [systemItem](#screen-ios-systemitem) set to `'search'`
+for the system magnifier item.
+
+:::
+
+:::warning
+
+The native tab class cannot change during the screen's lifetime -
+changing `role` on a mounted tab screen is not supported and triggers an
+assertion in development builds.
+
+:::
+
+**See:** [UISearchTab](https://developer.apple.com/documentation/uikit/uisearchtab)
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L290"}>
 #### ios.scrollEdgeAppearance {#screen-ios-scrolledgeappearance}
 </ReferenceHeading>
 
@@ -78,34 +145,57 @@ Supported only on Fabric.
 scrollEdgeAppearance?: TabsScreenAppearanceIOS;
 ```
 
-Specifies the tab bar appearace when edge of scrollable content aligns
+Specifies the tab bar appearance when edge of scrollable content aligns
 with the edge of the tab bar.
 
-Allows to customize the appearance depending on the tab bar item layout (stacked,
-inline, compact inline) and state (normal, selected, focused, disabled).
+If this property is `undefined`, UIKit uses
+[standardAppearance](#screen-ios-standardappearance),
+modified to have a transparent background.
 
-If this property is `undefined`, UIKit uses `standardAppearance`, modified to
-have a transparent background.
-
-**Type:** [`TabsScreenAppearanceIOS`](#tabsscreenappearanceios)
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L245"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L338"}>
 #### ios.selectedIcon {#screen-ios-selectedicon}
 </ReferenceHeading>
 
 ```ts
-selectedIcon?: PlatformIconIOS;
+selectedIcon?: TabsScreenIconIOS;
 ```
 
 Specifies the icon for tab bar item when it is selected.
 
-Supports the same values as `icon` property.
+Supports the same values as [icon](#screen-ios-icon)
+property.
+
+:::info
+
+It must use the same icon `type` as `icon`; `renderingMode` may differ.
 
 To use `selectedIcon`, `icon` must also be provided.
 
-**Type:** [`PlatformIconIOS`](../../../../common-types/index.mdx#platformiconios)
+:::
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L210"}>
+**Default:** The [icon](#screen-ios-icon) is used.
+
+**Example:**
+
+The symbol is shown tinted while unselected and in its own colors while
+selected:
+```tsx
+<Tabs.Screen
+  screenKey="favorites"
+  title="Favorites"
+  ios={{
+    icon: { type: 'sfSymbol', name: 'leaf' },
+    selectedIcon: {
+      type: 'sfSymbol',
+      name: 'leaf',
+      renderingMode: 'original',
+    },
+  }}>
+  <FavoritesScreen />
+</Tabs.Screen>
+```
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L278"}>
 #### ios.standardAppearance {#screen-ios-standardappearance}
 </ReferenceHeading>
 
@@ -115,12 +205,7 @@ standardAppearance?: TabsScreenAppearanceIOS;
 
 Specifies the standard tab bar appearance.
 
-Allows to customize the appearance depending on the tab bar item layout (stacked,
-inline, compact inline) and state (normal, selected, focused, disabled).
-
-**Type:** [`TabsScreenAppearanceIOS`](#tabsscreenappearanceios)
-
-<ReferenceHeading platforms={[{"platform":"ios","from":"13"}]} source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/screen/TabsScreen.ios.types.ts#L259"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/screen/TabsScreen.ios.types.ts#L359"}>
 #### ios.systemItem {#screen-ios-systemitem}
 </ReferenceHeading>
 
@@ -130,13 +215,25 @@ systemItem?: TabsScreenSystemItem;
 
 System-provided tab bar item with predefined icon and title.
 
-Uses Apple's built-in tab bar items (e.g., bookmarks, contacts, downloads) with
-standard iOS styling and localized titles. Custom `icon` or `selectedIcon`
-properties will override the system icon, and the system-defined title can be
-overridden by providing a custom `title`.
+Uses Apple's built-in tab bar items (e.g., bookmarks, contacts, downloads)
+with standard iOS styling and localized titles. Custom
+[icon](#screen-ios-icon) or
+[selectedIcon](#screen-ios-selectedicon) properties will
+override the system icon, and the system-defined title can be overridden
+by providing a custom [title](#screen-title).
 
-On iOS 26, `systemItem: 'search'` acts as a detached tab bar item, which does not display any title (system or custom).
+:::info
 
-**Type:** [`TabsScreenSystemItem`](#tabsscreensystemitem)
+On iOS 26, `systemItem: 'search'` acts as a detached tab bar item, which
+does not display any title (system or custom). This no longer applies on
+iOS 27; to get a similar separation use
+[role](#screen-ios-role) set to `'search'` together with
+[automaticallyActivatesSearch](#screen-ios-automaticallyactivatessearch).
 
-</div>
+:::
+
+[type:TabsScreenAppearanceIOS]: #tabsscreenappearanceios
+[type:TabsScreenIconIOS]: #tabsscreeniconios
+[type:TabsScreenRole]: #tabsscreenrole
+[type:TabsScreenSystemItem]: #tabsscreensystemitem
+[type:TabsUserInterfaceStyle]: #tabsuserinterfacestyle

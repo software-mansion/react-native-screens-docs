@@ -1,12 +1,29 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L345"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L415"}>
 #### StackHeaderToolbarMenuGroupAndroid {#stackheadertoolbarmenugroupandroid}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
 
-Group definition enabling selection behavior for toolbar menu items.
+```ts
+interface StackHeaderToolbarMenuGroupAndroid { … }
+```
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L356"}>
+```ts
+interface StackHeaderToolbarMenuGroupAndroid {
+  groupId: string;
+  singleSelection?: boolean;
+  onSelectionChange?: StackHeaderMenuSelectionHandler;
+}
+```
+
+</CollapsibleDeclaration>
+
+Group of toolbar menu items that share a selection behavior.
+
+An item joins a group through its
+[groupId](#stackheadertoolbarmenuitemandroid-groupid).
+
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L428"}>
 ##### groupId {#stackheadertoolbarmenugroupandroid-groupid}
 </ReferenceHeading>
 
@@ -17,12 +34,12 @@ groupId: string;
 Unique identifier of the group.
 
 Groups enable selection behavior (single-selection / radio, or
-multi-toggle). A group is scoped to the menu level it is defined
-in — groups cannot span submenus.
+multi-toggle). A group is scoped to the menu level it is defined in —
+groups cannot span submenus.
 
 Group identifier must be unique across the entire menu tree.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L371"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L448"}>
 ##### onSelectionChange {#stackheadertoolbarmenugroupandroid-onselectionchange}
 </ReferenceHeading>
 
@@ -32,9 +49,9 @@ onSelectionChange?: StackHeaderMenuSelectionHandler;
 
 Callback invoked when the selection within the group changes.
 
-**Type:** [`StackHeaderMenuSelectionHandler`](#stackheadermenuselectionhandler)
+Receives the list of currently selected item IDs.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.android.types.ts#L367"}>
+<ReferenceHeading platforms={[{"platform":"android"}]} source={"src/components/stack/header/StackHeaderConfig.android.types.ts#L439"}>
 ##### singleSelection {#stackheadertoolbarmenugroupandroid-singleselection}
 </ReferenceHeading>
 
@@ -44,10 +61,9 @@ singleSelection?: boolean;
 
 Determines the type of selection in the group.
 
-When `true`, only one item in the group can be selected
-at a time (radio behavior). When `false`, items toggle
-independently (checkbox behavior).
+When `true`, only one item in the group can be selected at a time (radio
+behavior). When `false`, items toggle independently (checkbox behavior).
 
 **Default:** `false`
 
-</div>
+[type:StackHeaderMenuSelectionHandler]: #stackheadermenuselectionhandler

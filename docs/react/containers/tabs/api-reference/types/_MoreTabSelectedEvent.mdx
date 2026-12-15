@@ -1,8 +1,12 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.ios.types.ts#L16"}>
+<ReferenceHeading source={"src/components/tabs/host/TabsHost.ios.types.ts#L18"}>
 #### MoreTabSelectedEvent {#moretabselectedevent}
 </ReferenceHeading>
 
-<div className="reference-entry">
+<CollapsibleDeclaration>
+
+```ts
+type MoreTabSelectedEvent = { … };
+```
 
 ```ts
 type MoreTabSelectedEvent = {
@@ -11,15 +15,19 @@ type MoreTabSelectedEvent = {
 };
 ```
 
+</CollapsibleDeclaration>
+
 Payload of the event emitted when the user taps the "More" tab bar item.
 
 This event fires when the user taps the system-generated "More" tab bar item.
-It does NOT fire when a tab is selected from within the More list — that triggers
-the normal `onTabSelected` event instead.
+It does NOT fire when a tab is selected from within the More list — that
+triggers the normal [onTabSelected](#host-ontabselected)
+event instead.
 
-The payload carries the navigation state that was active at the moment the "More" tab was tapped.
+The payload carries the navigation state that was active at the moment the
+"More" tab was tapped.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.ios.types.ts#L24"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.ios.types.ts#L30"}>
 ##### provenance {#moretabselectedevent-provenance}
 </ReferenceHeading>
 
@@ -29,7 +37,7 @@ provenance: number;
 
 Provenance of the navigation state when "More" was tapped.
 
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/tabs/host/TabsHost.ios.types.ts#L20"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/tabs/host/TabsHost.ios.types.ts#L24"}>
 ##### selectedScreenKey {#moretabselectedevent-selectedscreenkey}
 </ReferenceHeading>
 
@@ -38,5 +46,3 @@ selectedScreenKey: string;
 ```
 
 Screen key of the tab that was active when "More" was tapped.
-
-</div>

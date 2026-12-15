@@ -1,24 +1,25 @@
-<ReferenceHeading source={"https://github.com/software-mansion/react-native-screens/blob/main/src/components/stack/header/StackHeaderConfig.ios.types.ts#L251"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L424"}>
 #### StackHeaderItemIOS {#stackheaderitemios}
 </ReferenceHeading>
 
-<div className="reference-entry">
-
 ```ts
 type StackHeaderItemIOS =
-  | StackHeaderInlineItemIOS
-  | StackHeaderInlineCustomItemIOS
+  | StackHeaderButtonItemIOS
+  | StackHeaderCustomItemIOS
   | StackHeaderSpacerItemIOS;
 ```
 
-A header item placed in [leadingItems](#header-config-ios-leadingitems) or
+Item that can be placed in
+[leadingItems](#header-config-ios-leadingitems) and
 [trailingItems](#header-config-ios-trailingitems).
 
-The following variants are supported:
-- [StackHeaderInlineItemIOS](#stackheaderinlineitemios) — a native item with a text label.
-- [StackHeaderInlineCustomItemIOS](#stackheaderinlinecustomitemios) — an item with a custom view.
-- [StackHeaderSpacerItemIOS](#stackheaderspaceritemios) — a spacer used for visual separation.
+The kind of the item, and with it the set of supported props, is selected
+with `type`:
+- `'button'` — [StackHeaderButtonItemIOS](#stackheaderbuttonitemios),
+- `'custom'` — [StackHeaderCustomItemIOS](#stackheadercustomitemios),
+- `'spacer'` — [StackHeaderSpacerItemIOS](#stackheaderspaceritemios), further distinguished by
+  `sizing`.
 
-**Type:** [`StackHeaderInlineItemIOS`](#stackheaderinlineitemios) \| [`StackHeaderInlineCustomItemIOS`](#stackheaderinlinecustomitemios) \| [`StackHeaderSpacerItemIOS`](#stackheaderspaceritemios)
-
-</div>
+[type:StackHeaderButtonItemIOS]: #stackheaderbuttonitemios
+[type:StackHeaderCustomItemIOS]: #stackheadercustomitemios
+[type:StackHeaderSpacerItemIOS]: #stackheaderspaceritemios

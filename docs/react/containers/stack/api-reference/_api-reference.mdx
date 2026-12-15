@@ -3,20 +3,27 @@ import Screen from './screen/_screen.mdx';
 import HeaderConfig from './header-config/_header-config.mdx';
 import HeaderConfigAndroid from './header-config/_android.mdx';
 import HeaderConfigIos from './header-config/_ios.mdx';
-import TypeOnDismissEvent from './types/_OnDismissEvent.mdx';
-import TypeOnDismissEventPayload from './types/_OnDismissEventPayload.mdx';
+import HeaderConfigCommands from './header-config/_commands.mdx';
+import TypeStackColorScheme from './types/_StackColorScheme.mdx';
+import TypeStackDirection from './types/_StackDirection.mdx';
+import TypeStackHeaderAppearanceIOS from './types/_StackHeaderAppearanceIOS.mdx';
+import TypeStackHeaderBackButtonDisplayModeIOS from './types/_StackHeaderBackButtonDisplayModeIOS.mdx';
 import TypeStackHeaderBackgroundSubviewAndroid from './types/_StackHeaderBackgroundSubviewAndroid.mdx';
 import TypeStackHeaderBackgroundSubviewCollapseModeAndroid from './types/_StackHeaderBackgroundSubviewCollapseModeAndroid.mdx';
+import TypeStackHeaderButtonAppearanceIOS from './types/_StackHeaderButtonAppearanceIOS.mdx';
+import TypeStackHeaderButtonItemIOS from './types/_StackHeaderButtonItemIOS.mdx';
+import TypeStackHeaderButtonStateAppearanceIOS from './types/_StackHeaderButtonStateAppearanceIOS.mdx';
 import TypeStackHeaderCollapsedTitleGravityModeAndroid from './types/_StackHeaderCollapsedTitleGravityModeAndroid.mdx';
-import TypeStackHeaderConfigCommandsAndroid from './types/_StackHeaderConfigCommandsAndroid.mdx';
-import TypeStackHeaderConfigCommandsIOS from './types/_StackHeaderConfigCommandsIOS.mdx';
-import TypeStackHeaderConfigRef from './types/_StackHeaderConfigRef.mdx';
+import TypeStackHeaderCustomItemIOS from './types/_StackHeaderCustomItemIOS.mdx';
 import TypeStackHeaderElementFactory from './types/_StackHeaderElementFactory.mdx';
 import TypeStackHeaderFixedSpacerItemIOS from './types/_StackHeaderFixedSpacerItemIOS.mdx';
 import TypeStackHeaderFlexibleSpacerItemIOS from './types/_StackHeaderFlexibleSpacerItemIOS.mdx';
-import TypeStackHeaderInlineCustomItemIOS from './types/_StackHeaderInlineCustomItemIOS.mdx';
-import TypeStackHeaderInlineItemIOS from './types/_StackHeaderInlineItemIOS.mdx';
+import TypeStackHeaderItemAxisBehaviorIOS from './types/_StackHeaderItemAxisBehaviorIOS.mdx';
+import TypeStackHeaderItemBaseIOS from './types/_StackHeaderItemBaseIOS.mdx';
 import TypeStackHeaderItemIOS from './types/_StackHeaderItemIOS.mdx';
+import TypeStackHeaderItemVariantIOS from './types/_StackHeaderItemVariantIOS.mdx';
+import TypeStackHeaderItemVisibilityPriorityIOS from './types/_StackHeaderItemVisibilityPriorityIOS.mdx';
+import TypeStackHeaderLayoutModeAndroid from './types/_StackHeaderLayoutModeAndroid.mdx';
 import TypeStackHeaderMenuElementIOS from './types/_StackHeaderMenuElementIOS.mdx';
 import TypeStackHeaderMenuIOS from './types/_StackHeaderMenuIOS.mdx';
 import TypeStackHeaderMenuItemIOS from './types/_StackHeaderMenuItemIOS.mdx';
@@ -24,10 +31,16 @@ import TypeStackHeaderMenuItemOptionsIOS from './types/_StackHeaderMenuItemOptio
 import TypeStackHeaderMenuItemTypeIOS from './types/_StackHeaderMenuItemTypeIOS.mdx';
 import TypeStackHeaderMenuOptionsIOS from './types/_StackHeaderMenuOptionsIOS.mdx';
 import TypeStackHeaderMenuSelectionHandler from './types/_StackHeaderMenuSelectionHandler.mdx';
-import TypeStackHeaderMenuSelectionHandlerIOS from './types/_StackHeaderMenuSelectionHandlerIOS.mdx';
+import TypeStackHeaderMinimizationBehaviorIOS from './types/_StackHeaderMinimizationBehaviorIOS.mdx';
 import TypeStackHeaderPressHandler from './types/_StackHeaderPressHandler.mdx';
+import TypeStackHeaderRestorationBehaviorIOS from './types/_StackHeaderRestorationBehaviorIOS.mdx';
+import TypeStackHeaderSafeAreaAdjustmentIOS from './types/_StackHeaderSafeAreaAdjustmentIOS.mdx';
 import TypeStackHeaderSpacerItemIOS from './types/_StackHeaderSpacerItemIOS.mdx';
-import TypeStackHeaderSubviewCollapseModeAndroid from './types/_StackHeaderSubviewCollapseModeAndroid.mdx';
+import TypeStackHeaderSupportsAxisBehaviorIOS from './types/_StackHeaderSupportsAxisBehaviorIOS.mdx';
+import TypeStackHeaderSupportsIdentifierIOS from './types/_StackHeaderSupportsIdentifierIOS.mdx';
+import TypeStackHeaderSupportsInlineVisualModificationsIOS from './types/_StackHeaderSupportsInlineVisualModificationsIOS.mdx';
+import TypeStackHeaderSupportsMenuIOS from './types/_StackHeaderSupportsMenuIOS.mdx';
+import TypeStackHeaderSupportsVisibilityPriorityIOS from './types/_StackHeaderSupportsVisibilityPriorityIOS.mdx';
 import TypeStackHeaderTitleCustomItemIOS from './types/_StackHeaderTitleCustomItemIOS.mdx';
 import TypeStackHeaderTitleHorizontalGravityAndroid from './types/_StackHeaderTitleHorizontalGravityAndroid.mdx';
 import TypeStackHeaderTitleVerticalGravityAndroid from './types/_StackHeaderTitleVerticalGravityAndroid.mdx';
@@ -41,17 +54,35 @@ import TypeStackHeaderToolbarMenuItemAndroid from './types/_StackHeaderToolbarMe
 import TypeStackHeaderToolbarMenuItemBaseAndroid from './types/_StackHeaderToolbarMenuItemBaseAndroid.mdx';
 import TypeStackHeaderToolbarMenuItemShowAsActionAndroid from './types/_StackHeaderToolbarMenuItemShowAsActionAndroid.mdx';
 import TypeStackHeaderToolbarMenuItemTypeAndroid from './types/_StackHeaderToolbarMenuItemTypeAndroid.mdx';
-import TypeStackHeaderToolbarMenuSelectionHandlerAndroid from './types/_StackHeaderToolbarMenuSelectionHandlerAndroid.mdx';
 import TypeStackHeaderToolbarSubviewAndroid from './types/_StackHeaderToolbarSubviewAndroid.mdx';
 import TypeStackHeaderTypeAndroid from './types/_StackHeaderTypeAndroid.mdx';
-import TypeStackHostInstance from './types/_StackHostInstance.mdx';
+import TypeStackPlatformIconAndroid from './types/_StackPlatformIconAndroid.mdx';
+import TypeStackPlatformIconIOS from './types/_StackPlatformIconIOS.mdx';
 import TypeStackScreenActivityMode from './types/_StackScreenActivityMode.mdx';
+import TypeStackScreenAnimation from './types/_StackScreenAnimation.mdx';
+import TypeStackScreenAnimationBezier from './types/_StackScreenAnimationBezier.mdx';
+import TypeStackScreenAnimationEasing from './types/_StackScreenAnimationEasing.mdx';
+import TypeStackScreenAnimationEasingName from './types/_StackScreenAnimationEasingName.mdx';
+import TypeStackScreenAnimationFadeFromEdgePresetName from './types/_StackScreenAnimationFadeFromEdgePresetName.mdx';
+import TypeStackScreenAnimationFadeFromEdgePresetRef from './types/_StackScreenAnimationFadeFromEdgePresetRef.mdx';
+import TypeStackScreenAnimationLength from './types/_StackScreenAnimationLength.mdx';
+import TypeStackScreenAnimationPresetName from './types/_StackScreenAnimationPresetName.mdx';
+import TypeStackScreenAnimationPresetRef from './types/_StackScreenAnimationPresetRef.mdx';
+import TypeStackScreenAnimationTimedPresetName from './types/_StackScreenAnimationTimedPresetName.mdx';
+import TypeStackScreenAnimationTimedPresetRef from './types/_StackScreenAnimationTimedPresetRef.mdx';
+import TypeStackScreenAnimationTimingOptions from './types/_StackScreenAnimationTimingOptions.mdx';
+import TypeStackScreenAnimationUntimedPresetName from './types/_StackScreenAnimationUntimedPresetName.mdx';
+import TypeStackScreenAnimationUntimedPresetRef from './types/_StackScreenAnimationUntimedPresetRef.mdx';
 import TypeStackScreenDismissHandler from './types/_StackScreenDismissHandler.mdx';
-import TypeStackScreenEventHandler from './types/_StackScreenEventHandler.mdx';
+import TypeStackScreenReplaceAnimation from './types/_StackScreenReplaceAnimation.mdx';
 
 <Host />
 
+***
+
 <Screen />
+
+***
 
 <HeaderConfig />
 
@@ -59,23 +90,33 @@ import TypeStackScreenEventHandler from './types/_StackScreenEventHandler.mdx';
 
 <HeaderConfigIos />
 
+<HeaderConfigCommands />
+
+***
+
 ### Types {#types}
 
-<TypeOnDismissEvent />
+<TypeStackColorScheme />
 
-<TypeOnDismissEventPayload />
+<TypeStackDirection />
+
+<TypeStackHeaderAppearanceIOS />
+
+<TypeStackHeaderBackButtonDisplayModeIOS />
 
 <TypeStackHeaderBackgroundSubviewAndroid />
 
 <TypeStackHeaderBackgroundSubviewCollapseModeAndroid />
 
+<TypeStackHeaderButtonAppearanceIOS />
+
+<TypeStackHeaderButtonItemIOS />
+
+<TypeStackHeaderButtonStateAppearanceIOS />
+
 <TypeStackHeaderCollapsedTitleGravityModeAndroid />
 
-<TypeStackHeaderConfigCommandsAndroid />
-
-<TypeStackHeaderConfigCommandsIOS />
-
-<TypeStackHeaderConfigRef />
+<TypeStackHeaderCustomItemIOS />
 
 <TypeStackHeaderElementFactory />
 
@@ -83,11 +124,17 @@ import TypeStackScreenEventHandler from './types/_StackScreenEventHandler.mdx';
 
 <TypeStackHeaderFlexibleSpacerItemIOS />
 
-<TypeStackHeaderInlineCustomItemIOS />
+<TypeStackHeaderItemAxisBehaviorIOS />
 
-<TypeStackHeaderInlineItemIOS />
+<TypeStackHeaderItemBaseIOS />
 
 <TypeStackHeaderItemIOS />
+
+<TypeStackHeaderItemVariantIOS />
+
+<TypeStackHeaderItemVisibilityPriorityIOS />
+
+<TypeStackHeaderLayoutModeAndroid />
 
 <TypeStackHeaderMenuElementIOS />
 
@@ -103,13 +150,25 @@ import TypeStackScreenEventHandler from './types/_StackScreenEventHandler.mdx';
 
 <TypeStackHeaderMenuSelectionHandler />
 
-<TypeStackHeaderMenuSelectionHandlerIOS />
+<TypeStackHeaderMinimizationBehaviorIOS />
 
 <TypeStackHeaderPressHandler />
 
+<TypeStackHeaderRestorationBehaviorIOS />
+
+<TypeStackHeaderSafeAreaAdjustmentIOS />
+
 <TypeStackHeaderSpacerItemIOS />
 
-<TypeStackHeaderSubviewCollapseModeAndroid />
+<TypeStackHeaderSupportsAxisBehaviorIOS />
+
+<TypeStackHeaderSupportsIdentifierIOS />
+
+<TypeStackHeaderSupportsInlineVisualModificationsIOS />
+
+<TypeStackHeaderSupportsMenuIOS />
+
+<TypeStackHeaderSupportsVisibilityPriorityIOS />
 
 <TypeStackHeaderTitleCustomItemIOS />
 
@@ -137,16 +196,44 @@ import TypeStackScreenEventHandler from './types/_StackScreenEventHandler.mdx';
 
 <TypeStackHeaderToolbarMenuItemTypeAndroid />
 
-<TypeStackHeaderToolbarMenuSelectionHandlerAndroid />
-
 <TypeStackHeaderToolbarSubviewAndroid />
 
 <TypeStackHeaderTypeAndroid />
 
-<TypeStackHostInstance />
+<TypeStackPlatformIconAndroid />
+
+<TypeStackPlatformIconIOS />
 
 <TypeStackScreenActivityMode />
 
+<TypeStackScreenAnimation />
+
+<TypeStackScreenAnimationBezier />
+
+<TypeStackScreenAnimationEasing />
+
+<TypeStackScreenAnimationEasingName />
+
+<TypeStackScreenAnimationFadeFromEdgePresetName />
+
+<TypeStackScreenAnimationFadeFromEdgePresetRef />
+
+<TypeStackScreenAnimationLength />
+
+<TypeStackScreenAnimationPresetName />
+
+<TypeStackScreenAnimationPresetRef />
+
+<TypeStackScreenAnimationTimedPresetName />
+
+<TypeStackScreenAnimationTimedPresetRef />
+
+<TypeStackScreenAnimationTimingOptions />
+
+<TypeStackScreenAnimationUntimedPresetName />
+
+<TypeStackScreenAnimationUntimedPresetRef />
+
 <TypeStackScreenDismissHandler />
 
-<TypeStackScreenEventHandler />
+<TypeStackScreenReplaceAnimation />

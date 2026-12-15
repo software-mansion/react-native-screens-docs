@@ -1,0 +1,39 @@
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L194"}>
+#### StackHeaderSupportsAxisBehaviorIOS {#stackheadersupportsaxisbehaviorios}
+</ReferenceHeading>
+
+<CollapsibleDeclaration>
+
+```ts
+interface StackHeaderSupportsAxisBehaviorIOS { … }
+```
+
+```ts
+interface StackHeaderSupportsAxisBehaviorIOS {
+  axisBehavior?: StackHeaderItemAxisBehaviorIOS;
+}
+```
+
+</CollapsibleDeclaration>
+
+Field of a header item that sets the bar axes it supports.
+
+<ReferenceHeading platforms={[{"platform":"ios","from":"27.1"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L208"}>
+##### axisBehavior {#stackheadersupportsaxisbehaviorios-axisbehavior}
+</ReferenceHeading>
+
+```ts
+axisBehavior?: StackHeaderItemAxisBehaviorIOS;
+```
+
+Decides whether the item can move into the vertical bar.
+
+When both a horizontal and a vertical bar are present, the system places
+each item in one of them. With `'automatic'`, a button item with an icon
+goes to the vertical bar, while a custom item
+([render](#stackheadercustomitemios-render)) stays in the horizontal
+bar.
+
+**Default:** `'automatic'`
+
+[type:StackHeaderItemAxisBehaviorIOS]: #stackheaderitemaxisbehaviorios
