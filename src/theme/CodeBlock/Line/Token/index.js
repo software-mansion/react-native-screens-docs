@@ -9,7 +9,7 @@ const IDENTIFIER = /([A-Za-z_$][\w$]*)/;
 // The same rule is in plugins/typedoc-rns/code-links.mts, which checks that every type name is
 // linked. Prism gives keys and type names the same token type, so the text around the name
 // decides.
-const BEFORE_KEY = /(?:^|[{(,;])\s*$/;
+const BEFORE_KEY = /(?:^|[{([,;])\s*$/;
 const AFTER_KEY = /^\s*\??:/;
 
 /** Text that is not code: a comment, or a string outside a template's `${…}`. */
@@ -21,8 +21,8 @@ function isText(types) {
 }
 
 /**
- * A key or a parameter name: it starts its line or follows `{`, `(`, `,` or `;`, and a `:` or
- * `?:` follows it. `A extends B ? C : D` keeps `C`, which follows `?`.
+ * A key, a parameter or a tuple member's label: it starts its line or follows `{`, `(`, `[`, `,`
+ * or `;`, and a `:` or `?:` follows it. `A extends B ? C : D` keeps `C`, which follows `?`.
  */
 function isKeyOrParameter(lineText, start, end) {
   return (

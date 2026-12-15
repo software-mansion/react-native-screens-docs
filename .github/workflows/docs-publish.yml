@@ -77,6 +77,9 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Test the API reference generator
+        run: yarn test
+
       - name: Assemble the versions
         # Unquoted to split into arguments: version names and SHAs have no spaces or glob
         # characters.
