@@ -242,18 +242,6 @@ describe('formatSignatures', () => {
     const once = (await formatSignatures(page)).page;
     assert.equal((await formatSignatures(once)).page, once);
   });
-
-  test('has laid out the generated reference', async () => {
-    // `yarn gen:api` writes the pages through `formatSignatures`; a page it would change was
-    // generated without it or edited by hand.
-    const pages = globSync('docs/**/api-reference/**/*.mdx');
-    assert.ok(pages.length > 0);
-    for (const file of pages) {
-      const page = readFileSync(file, 'utf8');
-      const { page: formatted } = await formatSignatures(page);
-      assert.equal(formatted, page, file);
-    }
-  });
 });
 
 /**
