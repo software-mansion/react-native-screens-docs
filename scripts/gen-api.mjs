@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 
+import { formatSignatures } from '../plugins/typedoc-rns/format-signatures.mts';
 import { RN_INTERNAL_NAME } from '../plugins/typedoc-rns/rn-internal-names.mts';
 import { sidebarFamilies, writeFamilyFiles } from './family-pages.mjs';
 import {
@@ -245,6 +246,21 @@ if (leaked.length > 0) {
   exit(
     `React Native internal type names in the output:\n  ${leaked.join('\n  ')}`,
   );
+}
+
+// TypeDoc writes each declaration on one line; a long one is laid out as Prettier would write it
+// (plugins/typedoc-rns/format-signatures.mts). One it leaves long stays readable, scrolled.
+for (const file of generated.filter(file => file.endsWith('.mdx'))) {
+  const path = join(staging, file);
+  const { page, unformatted } = await formatSignatures(
+    readFileSync(path, 'utf8'),
+  );
+  writeFileSync(path, page);
+  for (const code of unformatted) {
+    console.warn(
+      `[gen-api] Warning: ${file}: a long declaration was left on one line, as Prettier could not lay it out without changing it: ${code.split('\n')[0]}`,
+    );
+  }
 }
 
 // Each family's folder is replaced as a whole, so it keeps no page of a type the library no
