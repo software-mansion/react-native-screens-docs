@@ -2,14 +2,9 @@ import React, { useState, useEffect } from 'react';
 import clsx from 'clsx';
 import styles from './styles.module.css';
 import TestimonialItem from '@site/src/components/Testimonials/TestimonialItem';
-// Copies of the authors' X profile pictures: X removes a picture's address when it is replaced.
-import satyaAvatar from '@site/static/img/testimonials/satya164.jpg';
-import ferranAvatar from '@site/static/img/testimonials/ferrannp.jpg';
-import sebAvatar from '@site/static/img/testimonials/sebastienlorber.jpg';
-import jamonAvatar from '@site/static/img/testimonials/jamonholmgren.jpg';
-import kwesiKayAvatar from '@site/static/img/testimonials/eiikwesikay.jpg';
-import brentAvatar from '@site/static/img/testimonials/notbrent.jpg';
 
+// Copies of the authors' X profile pictures, in static/: X removes a picture's address when it
+// is replaced.
 const items = [
   {
     author: 'Satyajit Sahoo',
@@ -18,7 +13,7 @@ const items = [
     link: 'https://x.com/satya164/status/1826694902660694028',
     image: {
       alt: 'satya',
-      src: satyaAvatar,
+      src: '/img/testimonials/satya164.jpg',
     },
   },
   {
@@ -28,7 +23,7 @@ const items = [
     link: 'https://x.com/ferrannp/status/1826734343571796317',
     image: {
       alt: 'ferran',
-      src: ferranAvatar,
+      src: '/img/testimonials/ferrannp.jpg',
     },
   },
   {
@@ -38,7 +33,7 @@ const items = [
     link: 'https://x.com/sebastienlorber/status/1828760445106466959',
     image: {
       alt: 'seb',
-      src: sebAvatar,
+      src: '/img/testimonials/sebastienlorber.jpg',
     },
   },
   {
@@ -48,7 +43,7 @@ const items = [
     link: 'https://x.com/jamonholmgren/status/1826713786797228166',
     image: {
       alt: 'jamon',
-      src: jamonAvatar,
+      src: '/img/testimonials/jamonholmgren.jpg',
     },
   },
   {
@@ -57,7 +52,7 @@ const items = [
     link: 'https://x.com/EiiKwesiKay/status/1826282042965000267',
     image: {
       alt: 'kwesikay',
-      src: kwesiKayAvatar,
+      src: '/img/testimonials/eiikwesikay.jpg',
     },
   },
   {
@@ -67,7 +62,7 @@ const items = [
     link: 'https://x.com/notbrent/status/1826699409738137796',
     image: {
       alt: 'brent',
-      src: brentAvatar,
+      src: '/img/testimonials/notbrent.jpg',
     },
   },
 ];
