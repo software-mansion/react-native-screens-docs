@@ -2,28 +2,47 @@
 Infima spaces only the headings that are direct children of `.markdown`; the heading in this
 row is not one, so the row takes the spacing it would have had, with the house rhythm values
 (typography.css declares them on `.reference-heading` too).
+
+The heading and its chips wrap within `.heading`; the source link stays at the right end of the
+row, centred on them also when they take more than one line. At the closest, with no chips and
+a heading as wide as its box, the 12px gap keeps the heading's `#` link and the source link
+24px apart centre to centre, as WCAG 2.5.8 asks of two targets smaller than that. It is also
+more than the clear space of 25% of the logo's size that the clear-space guide on GitHub's logo
+page (https://brand.github.com/foundations/logo) asks around it.
 */
 .row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
   margin-top: calc(var(--ifm-heading-vertical-rhythm-top) * var(--ifm-leading));
   margin-bottom: calc(
     var(--ifm-heading-vertical-rhythm-bottom) * var(--ifm-leading)
   );
 }
 
-.row:has(> h2) {
+.row:has(> .heading > h2) {
   margin-top: calc(var(--ifm-h2-vertical-rhythm-top) * var(--ifm-leading));
 }
 
-.row:has(> h3) {
+.row:has(> .heading > h3) {
   margin-top: calc(var(--ifm-h3-vertical-rhythm-top) * var(--ifm-leading));
 }
 
-.row > :is(h2, h3, h4, h5, h6) {
+.heading {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/*
+A name longer than the room left beside the source link breaks, also inside a word, rather than
+push the link out: on a phone, and for the longest names in a window just wider than one.
+*/
+.heading > :is(h2, h3, h4, h5, h6) {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 /* The colours are the platform badge tokens of src/css/colors.css; grey for a platform without them. */
@@ -78,17 +97,56 @@ row is not one, so the row takes the spacing it would have had, with the house r
 }
 
 /*
-The `</>` link: muted until hovered, so a page of entries does not read as a page of links,
-and without the 1px bottom border `.markdown a` (typography.css) gives every content link —
-it is an icon, not text. `.row >` lifts the specificity above that rule's (0,1,1).
+The source link, the GitHub logo, without the 1px bottom border `.markdown a` (typography.css)
+gives every content link: it is an icon, not text. `.row >` lifts the specificity above that
+rule's (0,1,1).
 */
 .row > .source {
   display: inline-flex;
-  color: var(--ifm-color-emphasis-600);
   text-decoration: none;
   border-bottom: none;
 }
 
-.row > .source:hover {
-  color: var(--ifm-link-hover-color);
+/*
+The same image as the navbar's GitHub item (overrides.css): GitHub_Invertocat_Black.svg from
+GitHub_Logos.zip on GitHub's logo page, unedited, used as a mask so it takes the colour colors.css
+gives it. The guidelines allow a GitHub logo as a link to GitHub, which this is. On hover or
+keyboard focus it grows, and its colour stays.
+*/
+.sourceIcon {
+  width: 16px;
+  height: 16px;
+  mask: url(/static/img/github.svg) no-repeat center / contain;
+  background-color: var(--rns-github-logo-color);
+  transition: transform var(--ifm-transition-fast) ease;
+}
+
+.source:is(:hover, :focus-visible) .sourceIcon {
+  transform: scale(var(--rns-github-logo-hover-scale));
+}
+
+/* Clear of the logo while it is grown. */
+.row > .source:focus-visible {
+  outline-offset: 3px;
+}
+
+/* In Windows' high contrast mode the mask's background would take the page's colour. */
+@media (forced-colors: active) {
+  .sourceIcon {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+}
+
+/* A link to the source is of no use on paper, and backgrounds, so the logo, are not printed. */
+@media print {
+  .row > .source {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sourceIcon {
+    transition: none;
+  }
 }
