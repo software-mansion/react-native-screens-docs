@@ -18,8 +18,6 @@ type ReferenceHeadingProps = {
    * reference describes.
    */
   source?: string;
-  /** A component's section, as opposed to a type or a member: `reference-heading--section`. */
-  section?: boolean;
 };
 
 const PLATFORM_LABELS: Record<TagPlatform, string> = {
@@ -99,13 +97,9 @@ export default function ReferenceHeading({
   children,
   platforms = [],
   source,
-  section = false,
 }: ReferenceHeadingProps) {
-  const className = section
-    ? 'reference-heading reference-heading--section'
-    : 'reference-heading';
   return (
-    <div className={`${className} ${styles.row}`}>
+    <div className={`reference-heading ${styles.row}`}>
       {children}
       {platforms.map(entry => (
         <PlatformChip key={entry.platform} {...entry} />

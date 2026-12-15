@@ -58,7 +58,9 @@ const ANCHOR_IMPORT = "import Anchor from '@theme/MDXComponents/A';";
 // `## API Reference`; the types sit one below. The table of contents lists down to this level, so
 // it shows the sections and Types but not each type. A page without components (Common Types)
 // has no Types heading, as its API Reference holds nothing else, but its types keep the same
-// level. A member is one level below its entry.
+// level. A member is one level below its entry. Sections are the only declaration headings at
+// this level, so the page's CSS (src/css/reference.css, ReferenceHeading/styles.module.css)
+// tells them apart by their h3.
 const TOP_LEVEL = 3;
 const TYPE_LEVEL = TOP_LEVEL + 1;
 const TYPES_HEADING = `${'#'.repeat(TOP_LEVEL)} Types {#types}`;
@@ -72,10 +74,7 @@ const TYPES_HEADING = `${'#'.repeat(TOP_LEVEL)} Types {#types}`;
 function referenceHeading(
   reflection: DeclarationReflection,
   heading: string,
-  {
-    platformsFrom = reflection,
-    section = false,
-  }: { platformsFrom?: DeclarationReflection; section?: boolean } = {},
+  platformsFrom: DeclarationReflection = reflection,
 ): string {
   const platforms = platformEntriesOf(platformsFrom);
   // Not a full URL, only the file and line, e.g. `src/components/tabs/TabsHost.tsx#L12`
@@ -83,8 +82,6 @@ function referenceHeading(
   // the commit from api-reference.lock.json.
   const source = reflection.sources?.[0]?.url;
   const props = [
-    // A component's section, which the page's CSS sets apart from a type.
-    section && 'section',
     platforms.length > 0 && `platforms={${JSON.stringify(platforms)}}`,
     source && `source={${JSON.stringify(source)}}`,
   ].filter(Boolean);
@@ -199,18 +196,6 @@ function renderCommands(
   );
 }
 
-/**
- * An entry's content under its heading, in a `reference-entry` block: the page's CSS hangs it
- * off a line, so what belongs to which entry shows without rules between its members. A
- * section's `ios.*` / `android.*` props are `continued`: their block carries on the section's.
- */
-function entryBody(md: string, { continued = false } = {}): string {
-  const className = continued
-    ? 'reference-entry reference-entry--continued'
-    : 'reference-entry';
-  return `<div className="${className}">\n\n${md}\n\n</div>`;
-}
-
 /** A section's name, struck through when it is deprecated, as a member's name is. */
 function sectionTitle(section: Section): string {
   return section.model.isDeprecated() ? `~~${section.title}~~` : section.title;
@@ -258,11 +243,11 @@ function partName(section: Section): string {
  * index.mts to write — a template can only return the one file TypeDoc asked for.
  *
  * A component's `ios.x` / `android.x` props get a part each, and its commands one more, right
- * after the section's own and with no separator between them, so they read as the rest of that
- * section. Each platform part opens with an empty anchor (`#host-ios`), the target of links to
- * the platform props type and to the `ios` prop. The anchor is Docusaurus's MDX `a` component,
- * which registers the id with the build's broken-anchor check and offsets the scroll target
- * under the navbar; MDX renders a literal `<a id>` without either.
+ * after the section's own, so they read as the rest of that section. Each platform part opens
+ * with an empty anchor (`#host-ios`), the target of links to the platform props type and to the
+ * `ios` prop. The anchor is Docusaurus's MDX `a` component, which registers the id with the
+ * build's broken-anchor check and offsets the scroll target under the navbar; MDX renders a
+ * literal `<a id>` without either.
  */
 function renderFeaturePage(ctx: RnsThemeContext, layout: Layout): string {
   const root = outputRoot(layout.feature);
@@ -316,15 +301,10 @@ function renderFeaturePage(ctx: RnsThemeContext, layout: Layout): string {
           referenceHeading(
             section.model,
             `${'#'.repeat(level)} ${sectionTitle(section)} {#${section.anchor}}`,
-            {
-              platformsFrom: section.components[0],
-              section: section.kind === 'component',
-            },
+            section.components[0],
           ),
-          entryBody(
-            withoutPlatformTag(ctx, section.model, () =>
-              ctx.partials.member(section.model, { headingLevel: level }),
-            ),
+          withoutPlatformTag(ctx, section.model, () =>
+            ctx.partials.member(section.model, { headingLevel: level }),
           ),
         ].join('\n\n'),
       ),
@@ -337,16 +317,11 @@ function renderFeaturePage(ctx: RnsThemeContext, layout: Layout): string {
           [
             ANCHOR_IMPORT,
             `<Anchor id="${ctx.router.getAnchor(platform.model)}" />`,
-            entryBody(
-              membersOf(platform.model)
-                .map(member =>
-                  renderMemberContainer(ctx, member, {
-                    headingLevel: level + 1,
-                    titlePrefix: `${platform.key}.`,
-                  }),
-                )
-                .join('\n\n'),
-              { continued: true },
+            ...membersOf(platform.model).map(member =>
+              renderMemberContainer(ctx, member, {
+                headingLevel: level + 1,
+                titlePrefix: `${platform.key}.`,
+              }),
             ),
           ].join('\n\n'),
         ),
@@ -363,8 +338,8 @@ function renderFeaturePage(ctx: RnsThemeContext, layout: Layout): string {
     return usages.join('\n\n');
   };
 
-  // No rules between the blocks: where an entry's line ends and the next heading starts shows
-  // where one ends and the next begins.
+  // The generator writes no rules between the blocks: src/css/reference.css draws one above each
+  // section, type and member heading that follows content.
   const blocks = [
     ...components.map(render),
     ...(components.length > 0 && types.length > 0 ? [TYPES_HEADING] : []),

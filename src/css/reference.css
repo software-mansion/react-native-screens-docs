@@ -1,54 +1,32 @@
 /*
-API reference entries — a component section or a type — from the generator (`entryBody`,
-plugins/typedoc-rns/theme.mts). Nothing separates the props or fields of one entry, so its
-content hangs off a left line under the heading instead. `flow-root` keeps the children's
-margins inside the block; the first and last child lose theirs and the padding below sets
-where the line ends, so it ends the same after a paragraph, a list or a code block.
+The generated API reference (plugins/typedoc-rns/theme.mts). This CSS renders every docs version,
+so it relies only on what all of them have: a `ReferenceHeading` row (`.reference-heading`)
+around each declaration heading, and the `#types` heading. A component's section is the row with
+an h3. Versions whose MDX still has a `***` rule before each section and Types (an `hr`) keep
+their look there: nothing below applies right after an `hr`.
 */
-.reference-entry {
-  display: flow-root;
-  margin-left: 0.25rem;
-  padding: 0 0 var(--ifm-leading) 1.25rem;
-  border-left: 2px solid var(--swm-border);
+
+/* A heading after content (a paragraph, a list, a code block, an admonition, or the empty anchor
+   before `ios.*` / `android.*` props and commands) gets a rule above it, so where a prop, field,
+   command, type or section ends shows. Right after the page title, an h2, an h3 or another row it
+   gets none. */
+.markdown
+  > :not(header, h2, h3, hr, .reference-heading)
+  + :is(.reference-heading, #types) {
+  margin-top: calc(1.25 * var(--ifm-leading));
+  padding-top: calc(1.25 * var(--ifm-leading));
+  border-top: 1px solid var(--swm-border);
 }
 
-.reference-entry > :first-child {
-  margin-top: 0;
-}
-
-/* Infima gives a list its paragraph gap below only as a direct child of `.markdown`. */
-.reference-entry > :is(ul, ol) {
-  margin-bottom: var(--ifm-leading);
-}
-
-.reference-entry > :last-child {
-  margin-bottom: 0;
-}
-
-/* A member's heading after the first, and the next type's heading (types have no rule
-   between them), get twice the paragraph gap, so where one ends and the next begins reads at
-   a glance. */
-.reference-entry > .reference-heading:not(:first-child),
-.reference-entry + .reference-heading {
-  margin-top: calc(2 * var(--ifm-leading));
-}
-
-/* The next component section, or the Types heading, after an entry: a wider gap than between
-   two types, since nothing else marks where one part of the page ends. */
-.reference-entry + :is(.reference-heading--section, #types) {
+/* A component's section and the Types heading start a new part of the page: the same rule,
+   further from what ends. */
+.markdown
+  > :not(header, h2, h3, hr, .reference-heading)
+  + :is(.reference-heading:has(> h3), #types) {
   margin-top: calc(3 * var(--ifm-leading));
 }
 
-/* A section's `ios.*` / `android.*` props carry on its block: the first one is the section's
-   next member, and the gap above it adds to the padding under the block before. */
-.reference-entry--continued > .reference-heading:first-child {
-  margin-top: var(--ifm-leading);
-}
-
-/* On a phone the line and its indent take less of the width the code blocks need. */
-@media (max-width: 576px) {
-  .reference-entry {
-    margin-left: 0;
-    padding-left: 0.75rem;
-  }
+/* A version whose MDX still has the `***` rules: they match the rules above in both modes. */
+.markdown > hr:has(+ :is(.reference-heading, #types)) {
+  background-color: var(--swm-border);
 }
