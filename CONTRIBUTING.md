@@ -9,7 +9,7 @@ yarn install
 yarn start
 ```
 
-`yarn start` runs Docusaurus in dev mode at `http://localhost:3000/react-native-screens-docs/` with this checkout's `docs/` only, unless `yarn docs:assemble` has added the other versions (see [Previewing every version](#previewing-every-version)). `yarn build` produces a production bundle in `build/`.
+`yarn start` runs Docusaurus in dev mode, at the address it prints, with this checkout's `docs/` only, unless `yarn docs:assemble` has added the other versions (see [Previewing every version](#previewing-every-version)). `yarn build` produces a production bundle in `build/`.
 
 ## Documentation structure
 
