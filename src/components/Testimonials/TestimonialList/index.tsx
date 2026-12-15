@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react';
 import clsx from 'clsx';
 import styles from './styles.module.css';
 import TestimonialItem from '@site/src/components/Testimonials/TestimonialItem';
+// Copies of the authors' X profile pictures: X removes a picture's address when it is replaced.
+import satyaAvatar from '@site/static/img/testimonials/satya164.jpg';
+import ferranAvatar from '@site/static/img/testimonials/ferrannp.jpg';
+import sebAvatar from '@site/static/img/testimonials/sebastienlorber.jpg';
+import jamonAvatar from '@site/static/img/testimonials/jamonholmgren.jpg';
+import kwesiKayAvatar from '@site/static/img/testimonials/eiikwesikay.jpg';
+import brentAvatar from '@site/static/img/testimonials/notbrent.jpg';
 
 const items = [
   {
@@ -11,7 +18,7 @@ const items = [
     link: 'https://x.com/satya164/status/1826694902660694028',
     image: {
       alt: 'satya',
-      src: 'https://pbs.twimg.com/profile_images/1426585051379159040/RG8CUmff_400x400.jpg',
+      src: satyaAvatar,
     },
   },
   {
@@ -21,7 +28,7 @@ const items = [
     link: 'https://x.com/ferrannp/status/1826734343571796317',
     image: {
       alt: 'ferran',
-      src: 'https://pbs.twimg.com/profile_images/1225546442917515264/OBZyRYWO_400x400.jpg',
+      src: ferranAvatar,
     },
   },
   {
@@ -31,7 +38,7 @@ const items = [
     link: 'https://x.com/sebastienlorber/status/1828760445106466959',
     image: {
       alt: 'seb',
-      src: 'https://pbs.twimg.com/profile_images/573206276819140608/gKAusMeX_400x400.jpeg',
+      src: sebAvatar,
     },
   },
   {
@@ -41,7 +48,7 @@ const items = [
     link: 'https://x.com/jamonholmgren/status/1826713786797228166',
     image: {
       alt: 'jamon',
-      src: 'https://pbs.twimg.com/profile_images/1712505856905170944/LDFMYGSQ_400x400.jpg',
+      src: jamonAvatar,
     },
   },
   {
@@ -50,7 +57,7 @@ const items = [
     link: 'https://x.com/EiiKwesiKay/status/1826282042965000267',
     image: {
       alt: 'kwesikay',
-      src: 'https://pbs.twimg.com/profile_images/1823345356794449920/UVMh-ABt_400x400.jpg',
+      src: kwesiKayAvatar,
     },
   },
   {
@@ -60,7 +67,7 @@ const items = [
     link: 'https://x.com/notbrent/status/1826699409738137796',
     image: {
       alt: 'brent',
-      src: 'https://pbs.twimg.com/profile_images/1509282922498428929/gV2uTCff_400x400.jpg',
+      src: brentAvatar,
     },
   },
 ];
