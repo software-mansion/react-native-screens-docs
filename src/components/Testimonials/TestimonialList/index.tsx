@@ -100,7 +100,7 @@ const TestimonialList = () => {
 
   return (
     <div className={styles.testimonialSlides}>
-      <div className={styles.slides}>
+      <div className={styles.slideStack}>
         {renderedItems.map((item, idx) => (
           <div
             key={idx}

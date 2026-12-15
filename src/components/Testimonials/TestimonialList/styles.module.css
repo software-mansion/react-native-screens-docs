@@ -7,7 +7,7 @@
 Every slide sits in the same grid cell, so the section keeps the height of the tallest one
 whichever is shown, and a shorter one is centred in it.
 */
-.slides {
+.slideStack {
   display: grid;
 }
 
