@@ -1,4 +1,4 @@
-<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L280"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L322"}>
 #### StackHeaderCustomItemIOS {#stackheadercustomitemios}
 </ReferenceHeading>
 
@@ -10,7 +10,8 @@ interface StackHeaderCustomItemIOS
     StackHeaderSupportsMenuIOS,
     StackHeaderSupportsIdentifierIOS,
     StackHeaderSupportsInlineVisualModificationsIOS,
-    StackHeaderSupportsVisibilityPriorityIOS { … }
+    StackHeaderSupportsVisibilityPriorityIOS,
+    StackHeaderSupportsAxisBehaviorIOS { … }
 ```
 
 ```ts
@@ -19,7 +20,8 @@ interface StackHeaderCustomItemIOS
     StackHeaderSupportsMenuIOS,
     StackHeaderSupportsIdentifierIOS,
     StackHeaderSupportsInlineVisualModificationsIOS,
-    StackHeaderSupportsVisibilityPriorityIOS {
+    StackHeaderSupportsVisibilityPriorityIOS,
+    StackHeaderSupportsAxisBehaviorIOS {
   type: "custom";
   render: StackHeaderElementFactory;
 }
@@ -29,7 +31,7 @@ interface StackHeaderCustomItemIOS
 
 Header item with custom view.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L302"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L345"}>
 ##### render {#stackheadercustomitemios-render}
 </ReferenceHeading>
 
@@ -43,7 +45,7 @@ The subview is sized by React Native's layout engine but positioned by the
 platform native layout. Each item's size is calculated independently and
 will not respect flex layout. Use static width and height for best results.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L291"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L334"}>
 ##### type {#stackheadercustomitemios-type}
 </ReferenceHeading>
 
@@ -55,6 +57,7 @@ Marks this object as a custom item definition.
 
 [type:StackHeaderElementFactory]: #stackheaderelementfactory
 [type:StackHeaderItemBaseIOS]: #stackheaderitembaseios
+[type:StackHeaderSupportsAxisBehaviorIOS]: #stackheadersupportsaxisbehaviorios
 [type:StackHeaderSupportsIdentifierIOS]: #stackheadersupportsidentifierios
 [type:StackHeaderSupportsInlineVisualModificationsIOS]: #stackheadersupportsinlinevisualmodificationsios
 [type:StackHeaderSupportsMenuIOS]: #stackheadersupportsmenuios
