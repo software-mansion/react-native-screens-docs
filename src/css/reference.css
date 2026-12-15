@@ -1,0 +1,32 @@
+/*
+The generated API reference (plugins/typedoc-rns/theme.mts). This CSS renders every docs version,
+so it relies only on what all of them have: a `ReferenceHeading` row (`.reference-heading`)
+around each declaration heading, and the `#types` heading. A component's section is the row with
+an h3. Versions whose MDX still has a `***` rule before each section and Types (an `hr`) keep
+their look there: nothing below applies right after an `hr`.
+*/
+
+/* A heading after content (a paragraph, a list, a code block, an admonition, or the empty anchor
+   before `ios.*` / `android.*` props and commands) gets a rule above it, so where a prop, field,
+   command, type or section ends shows. Right after the page title, an h2, an h3 or another row it
+   gets none. */
+.markdown
+  > :not(header, h2, h3, hr, .reference-heading)
+  + :is(.reference-heading, #types) {
+  margin-top: calc(1.25 * var(--ifm-leading));
+  padding-top: calc(1.25 * var(--ifm-leading));
+  border-top: 1px solid var(--swm-border);
+}
+
+/* A component's section and the Types heading start a new part of the page: the same rule,
+   further from what ends. */
+.markdown
+  > :not(header, h2, h3, hr, .reference-heading)
+  + :is(.reference-heading:has(> h3), #types) {
+  margin-top: calc(3 * var(--ifm-leading));
+}
+
+/* A version whose MDX still has the `***` rules: they match the rules above in both modes. */
+.markdown > hr:has(+ :is(.reference-heading, #types)) {
+  background-color: var(--swm-border);
+}
