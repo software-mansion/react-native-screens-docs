@@ -1,4 +1,4 @@
-<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L206"}>
+<ReferenceHeading source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L247"}>
 #### StackHeaderButtonItemIOS {#stackheaderbuttonitemios}
 </ReferenceHeading>
 
@@ -10,7 +10,8 @@ interface StackHeaderButtonItemIOS
     StackHeaderSupportsMenuIOS,
     StackHeaderSupportsIdentifierIOS,
     StackHeaderSupportsInlineVisualModificationsIOS,
-    StackHeaderSupportsVisibilityPriorityIOS { … }
+    StackHeaderSupportsVisibilityPriorityIOS,
+    StackHeaderSupportsAxisBehaviorIOS { … }
 ```
 
 ```ts
@@ -19,7 +20,8 @@ interface StackHeaderButtonItemIOS
     StackHeaderSupportsMenuIOS,
     StackHeaderSupportsIdentifierIOS,
     StackHeaderSupportsInlineVisualModificationsIOS,
-    StackHeaderSupportsVisibilityPriorityIOS {
+    StackHeaderSupportsVisibilityPriorityIOS,
+    StackHeaderSupportsAxisBehaviorIOS {
   type: "button";
   title?: string;
   icon?: StackPlatformIconIOS;
@@ -34,7 +36,7 @@ interface StackHeaderButtonItemIOS
 
 Native header item with a title or an icon.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L263"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L305"}>
 ##### disabled {#stackheaderbuttonitemios-disabled}
 </ReferenceHeading>
 
@@ -50,7 +52,7 @@ neither [onPress](#stackheaderbuttonitemios-onpress) nor
 
 **Default:** `false`
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L233"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L275"}>
 ##### icon {#stackheaderbuttonitemios-icon}
 </ReferenceHeading>
 
@@ -63,7 +65,7 @@ Icon displayed for the header item.
 Supports SF Symbols, xcassets, and image sources. For async image sources,
 the item renders without an icon first and updates when loaded.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L274"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L316"}>
 ##### onPress {#stackheaderbuttonitemios-onpress}
 </ReferenceHeading>
 
@@ -77,7 +79,7 @@ Fires when the user taps the header item. When combined with
 [menu](#stackheadersupportsmenuios-menu), tapping fires `onPress` and
 long-pressing shows the menu.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L251"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L293"}>
 ##### tintColor {#stackheaderbuttonitemios-tintcolor}
 </ReferenceHeading>
 
@@ -92,7 +94,7 @@ the tint affects the emphasized background instead.
 
 **Default:** The default system tint is used.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L223"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L265"}>
 ##### title {#stackheaderbuttonitemios-title}
 </ReferenceHeading>
 
@@ -102,7 +104,7 @@ title?: string;
 
 A title for the item that is displayed in the header.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L217"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L259"}>
 ##### type {#stackheaderbuttonitemios-type}
 </ReferenceHeading>
 
@@ -112,7 +114,7 @@ type: "button";
 
 Marks this object as a button item definition.
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L240"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/stack/header/StackHeaderConfig.ios.types.ts#L282"}>
 ##### variant {#stackheaderbuttonitemios-variant}
 </ReferenceHeading>
 
@@ -128,6 +130,7 @@ Visual variant (style) of the item.
 [type:StackHeaderItemBaseIOS]: #stackheaderitembaseios
 [type:StackHeaderItemVariantIOS]: #stackheaderitemvariantios
 [type:StackHeaderPressHandler]: #stackheaderpresshandler
+[type:StackHeaderSupportsAxisBehaviorIOS]: #stackheadersupportsaxisbehaviorios
 [type:StackHeaderSupportsIdentifierIOS]: #stackheadersupportsidentifierios
 [type:StackHeaderSupportsInlineVisualModificationsIOS]: #stackheadersupportsinlinevisualmodificationsios
 [type:StackHeaderSupportsMenuIOS]: #stackheadersupportsmenuios
