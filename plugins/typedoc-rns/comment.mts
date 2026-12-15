@@ -24,8 +24,8 @@ const LABELS: Record<string, string> = {
 /**
  * Comment text with `import` and `export` at the start of a line written as a character
  * reference (`&#105;mport`), which renders the same letter. MDX runs such a line as JavaScript
- * when it opens a paragraph, so a sentence like "import this type…" would break the site build,
- * and a comment written for it would run in readers' browsers. Code blocks are left as written.
+ * when it opens a paragraph, so a sentence like "import this type…" would break the site build.
+ * Code blocks are left as written.
  */
 export function escapeModuleSyntax(markdown: string): string {
   let fence: string | undefined;

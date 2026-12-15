@@ -1,0 +1,573 @@
+# Keeps `next`'s API reference in step with the library's `main`, one library commit at a time: for
+# a commit after `api-reference.lock.json` that changes what the reference is generated from, a pull
+# request from `bot/api-reference`, which auto-merge merges once `docs publish` builds it, or the bot
+# when GitHub would merge it right away. That merge starts the next run, so the commits go in one
+# after another. The run does not wait for the build. A family new to the feature map gets its page
+# and sidebar entry in the same pull request (scripts/family-pages.mjs).
+#
+# A commit that does not generate, or whose pull request does not merge, goes into one issue, which
+# names whoever merged it; api-reference-build.yml reports a pull request that does not build. The
+# runs pass over the commits the issue lists, and the next commit that generates carries them. The
+# issue is closed once they are published, or when a change merged in the docs makes a commit
+# generate again: the commits after it are then tried one at a time.
+# The constants and functions are in .github/scripts/api-reference.sh.
+name: api reference
+
+on:
+  # Sent by the library when a change to its sources is merged.
+  repository_dispatch:
+    types: [library-merged]
+  push:
+    branches: [main]
+    paths:
+      - .github/scripts/api-reference.sh
+      - .github/workflows/api-reference.yml
+      - api-reference.lock.json
+      - docs/**/api-reference/**
+      - package.json
+      - plugins/check-api-reference.mts
+      - plugins/typedoc-rns/**
+      - scripts/family-pages.mjs
+      - scripts/gen-api.mjs
+      - scripts/library.mjs
+      - sidebar-families.json
+      - typedoc.config.mjs
+      - yarn.lock
+  workflow_dispatch:
+
+# One run at a time. A newer run replaces one still waiting, which loses at most the order of a
+# change merged in the docs: each run starts from the tips of both branches, and the next commit
+# that generates brings in the rest.
+concurrency: api-reference
+
+permissions: {}
+
+# `generate` runs the library's code, and `docs publish` restores from the same cache.
+cache-mode: none
+
+env:
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  # Runs the library's code (its package manager and dependencies), so it can only read.
+  # `pull-request` takes only a patch and commit SHAs from it, and checks them.
+  generate:
+    if: github.repository == 'software-mansion/react-native-screens-docs'
+    runs-on: ubuntu-latest
+    # The next run waits for this one.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      # The commit the reference was generated from; whether this run tries every commit in order;
+      # whether the open issue lists commits not published yet; and the docs commit that last
+      # changed the generator, if it changed since.
+      previous: ${{ steps.generate.outputs.previous }}
+      in_order: ${{ steps.generate.outputs.in_order }}
+      listed_left: ${{ steps.generate.outputs.listed_left }}
+      generator: ${{ steps.generate.outputs.generator }}
+      # The library commit the patch brings in (`previous` for a change of the generator alone), and
+      # the library commits before it, whose change it carries.
+      commit: ${{ steps.generate.outputs.commit }}
+      carried: ${{ steps.generate.outputs.carried }}
+      # The commits that did not generate, when none after them did.
+      failing: ${{ steps.generate.outputs.failing }}
+      # The docs commit it generated with, whose FEATURES made the pages and sidebar of the patch.
+      docs: ${{ steps.generate.outputs.docs }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          # The history, to tell whether the generator changed since the reference was generated.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Generate the API reference
+        id: generate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source .github/scripts/api-reference.sh
+          mkdir "$RUNNER_TEMP/patch"
+          echo "docs=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          previous=$(jq -r .commit api-reference.lock.json)
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          commits=$(library_commits "$previous")
+
+          # The docs commit to name for a change of the generator since the lock last moved (in the
+          # same commit too). The generator is these entries of `on.push.paths`.
+          generator=$(git log -1 --format=%H -- plugins/typedoc-rns scripts/family-pages.mjs scripts/gen-api.mjs scripts/library.mjs typedoc.config.mjs package.json yarn.lock)
+          reference=$(git log -1 --format=%H -- api-reference.lock.json)
+          if [ "$generator" = "$reference" ] || ! git merge-base --is-ancestor "$generator" "$reference"; then
+            echo "generator=$generator" >> "$GITHUB_OUTPUT"
+          fi
+
+          # A change merged in the docs by a person tries every commit in order, the lock's own first,
+          # for what the generator does on its own. Other runs pass over the commits the open issue
+          # lists; a run by hand that finds them all listed tries the newest, which would bring in
+          # all of them.
+          # A merge of the bot's pull request is the bot's commit, whoever or whatever merged it.
+          in_order=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_ACTOR" != "$BOT" ] &&
+            [ "$(git log -1 --format=%ae)" != "$BOT_EMAIL" ]; then
+            in_order=true
+          fi
+          echo "in_order=$in_order" >> "$GITHUB_OUTPUT"
+          listed=
+          issue=$(open_issue)
+          if [ -n "$issue" ]; then
+            listed=$(issue_list "$issue")
+          fi
+          queue=
+          left=false
+          for commit in $commits; do
+            entry=
+            if [ -n "$listed" ]; then
+              entry=$(entry_of "$commit")
+            fi
+            if [ -n "$entry" ] && grep -qF "${entry%% @*}" <<< "$listed"; then
+              left=true
+              if [ "$in_order" = false ]; then
+                continue
+              fi
+            fi
+            queue+=" $commit"
+          done
+          echo "listed_left=$left" >> "$GITHUB_OUTPUT"
+          if [ "$in_order" = true ]; then
+            queue="$previous$queue"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ -z "$queue" ]; then
+            queue=$(tail -n 1 <<< "$commits")
+            queue=${queue:-$previous}
+          fi
+
+          # A commit that does not generate is carried by the next one that does.
+          failing=
+          for commit in $queue; do
+            # The token is kept out of the environment of the library's code.
+            if env -u GH_TOKEN yarn gen:api --ref "$commit"; then
+              git add --all
+              # A change of the generator alone changes no page.
+              if [ "$commit" = "$previous" ] && git diff --cached --quiet; then
+                continue
+              fi
+              git diff --cached --binary > "$RUNNER_TEMP/patch/api-reference.patch"
+              echo "commit=$commit" >> "$GITHUB_OUTPUT"
+              # The library commits before it: none generated, or the issue lists them.
+              if [ "$commit" != "$previous" ]; then
+                echo "carried=$(xargs <<< "${commits%%"$commit"*}")" >> "$GITHUB_OUTPUT"
+              fi
+              exit 0
+            fi
+            failing+=" $commit"
+          done
+          if [ -n "$failing" ]; then
+            failing=$(xargs <<< "$failing")
+            echo "failing=$failing" >> "$GITHUB_OUTPUT"
+            echo "::error::gen:api fails since $LIBRARY/commit/${failing%% *} ($(wc -w <<< "$failing") commits)."
+            exit 1
+          fi
+
+      - name: Upload the patch
+        if: steps.generate.outputs.commit != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-reference
+          path: ${{ runner.temp }}/patch
+          retention-days: 1
+
+  pull-request:
+    needs: generate
+    if: needs.generate.outputs.commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: screens-docs-bot
+    outputs:
+      # The pull request closed because it could not be merged.
+      closed: ${{ steps.update.outputs.closed }}
+    steps:
+      - name: Get the bot's token
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SCREENS_DOCS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.SCREENS_DOCS_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          # Every branch, for the bot's.
+          fetch-depth: 0
+          token: ${{ steps.bot.outputs.token }}
+
+      - name: Download the patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: api-reference
+          path: ${{ runner.temp }}/patch
+
+      # For scripts/family-pages.mjs, which reads the feature map: Node strips its types. Nothing is
+      # installed.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Update the pull request
+        id: update
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          PREVIOUS: ${{ needs.generate.outputs.previous }}
+          GENERATOR: ${{ needs.generate.outputs.generator }}
+          COMMIT: ${{ needs.generate.outputs.commit }}
+          CARRIED: ${{ needs.generate.outputs.carried }}
+          DOCS_COMMIT: ${{ needs.generate.outputs.docs }}
+        run: |
+          source .github/scripts/api-reference.sh
+          # `generate` runs the library's code, so only commit SHAs are taken from it, and checked.
+          for commit in $PREVIOUS $GENERATOR $COMMIT $CARRIED $DOCS_COMMIT; do
+            is_sha "$commit" || { echo "::error::$commit is not a commit SHA."; exit 1; }
+          done
+          # And only commits of the library's main after the lock.
+          after=$(library_commits "$PREVIOUS")
+          for commit in $COMMIT $CARRIED; do
+            if [ "$commit" != "$PREVIOUS" ] && ! grep -qxF "$commit" <<< "$after"; then
+              echo "::error::$commit is not a commit of the library's main after the lock."
+              exit 1
+            fi
+          done
+          pulls="repos/$GITHUB_REPOSITORY/pulls"
+          pr=$(gh api --method GET "$pulls" -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" -f base=main --jq '.[0].number // empty')
+          if [ -n "$pr" ] && git log --format='%ae%n%ce' "origin/main..origin/$BRANCH" | grep -qvxF "$BOT_EMAIL"; then
+            echo "::warning::#$pr has commits that are not the bot's, so it is left as it is."
+            exit 0
+          fi
+          if [ "$(jq -r .commit api-reference.lock.json)" != "$PREVIOUS" ]; then
+            echo "::notice::The reference on main changed during this run; the run that change started continues."
+            exit 0
+          fi
+          # The pages and sidebar of the patch follow from the FEATURES and pages `generate` read. A run
+          # follows a change of the generator; a hand-written page waits for the next library merge.
+          if ! git diff --quiet "$DOCS_COMMIT" HEAD -- plugins/typedoc-rns scripts/family-pages.mjs sidebar-families.json ':(glob)docs/**/index.mdx'; then
+            echo "::notice::The generator or a page on main changed during this run; the next run brings this in."
+            exit 0
+          fi
+
+          # Only the index: nothing from the patch is written to disk.
+          git apply --cached --allow-empty "$RUNNER_TEMP/patch/api-reference.patch"
+          # Only plain files (no symlinks or executables) of the reference, the lock file, a new page and
+          # the sidebar's family sections. The page paths go into the pull request's body, so they may
+          # hold nothing but names. The reference's file names start with `_`: Docusaurus would make
+          # any other a page of its own.
+          files=$(git diff --cached --no-renames --raw)
+          if grep -vP '^:\d+ (100644|000000) \w+ \w+ ([AMD]\t(docs/[a-z0-9-]+(/[a-z0-9-]+)*/api-reference/([A-Za-z0-9-]+/)*_[A-Za-z0-9_.-]+\.mdx|api-reference\.lock\.json)|A\tdocs/[a-z0-9-]+(/[a-z0-9-]+)*/index\.mdx|[AM]\tsidebar-families\.json)$' <<< "$files"; then
+            echo "::error::The patch changes more than the API reference's files; see the lines above."
+            exit 1
+          fi
+          # MDX runs its `import` and `export` lines; the generator writes only these two kinds. The
+          # build refuses any other code (plugins/check-api-reference.mts).
+          added=$(git diff --cached -U0 -- docs)
+          if grep -E '^\+(import|export)\b' <<< "$added" |
+            grep -vE "^\+import [A-Za-z0-9_]+ from '\./[^']+\.mdx';$|^\+import Anchor from '@theme/MDXComponents/A';$"; then
+            echo "::error::The patch adds imports or exports the generator does not write; see the lines above."
+            exit 1
+          fi
+          # The whole file: the reference's source links are built from it.
+          if [ "$(git show :api-reference.lock.json)" != "$(jq -n --arg repository "$LIBRARY" --arg commit "$COMMIT" '{$repository, $commit}')" ]; then
+            echo "::error::The patch's api-reference.lock.json does not name $LIBRARY and $COMMIT alone."
+            exit 1
+          fi
+          # The new pages and the sidebar's family sections follow from FEATURES alone, so main's own
+          # code writes them again into the working tree, while the index holds the patch, and they
+          # must be the same: nothing changed or deleted against the patch, and nothing main writes
+          # that the patch lacks.
+          node scripts/family-pages.mjs > /dev/null
+          # Two assignments, so that `-e` stops the step if either command fails.
+          changed=$(git diff --name-only -- sidebar-families.json ':(glob)docs/**/index.mdx')
+          missing=$(git ls-files --others --exclude-standard -- docs sidebar-families.json)
+          if [ -n "$changed$missing" ]; then
+            printf '%s\n' $changed $missing
+            echo "::error::The patch's pages or sidebar sections are not what FEATURES makes; see the lines above."
+            exit 1
+          fi
+
+          # The commit message names what it brings in, for api-reference-build.yml.
+          source="$LIBRARY/commit/$COMMIT"
+          # The changes it brings in, as the bot names them, one per line.
+          named=
+          if [ "$COMMIT" = "$PREVIOUS" ]; then
+            title="chore(docs): regenerate the API reference"
+            if [ -n "$GENERATOR" ]; then
+              title+=" with the changed generator"
+              named=$(entry_in "$GITHUB_REPOSITORY" "$GENERATOR")
+              source+=$'\n'"https://github.com/$GITHUB_REPOSITORY/commit/$GENERATOR"
+            fi
+            body="Regenerates the API reference ${named:+with the generator changed in ${named%% @*} }from the same library commit."
+          else
+            named=$(entry_of "$COMMIT")
+            link=${named%% @*}
+            title="chore(docs): regenerate the API reference for react-native-screens@${COMMIT:0:12}"
+            body="Regenerates the API reference for ${link:-$LIBRARY/commit/$COMMIT}."
+            if [ -n "$CARRIED" ]; then
+              body+=$'\n\n'"It also brings in these library changes, which were not published on their own:"
+              for commit in $CARRIED; do
+                carried=$(entry_of "$commit")
+                named+=$'\n'"$carried"
+                link=${carried%% @*}
+                body+=$'\n'"- ${link:-$LIBRARY/commit/$commit}"
+              done
+            fi
+          fi
+          # The pages its folders belong to: `docs/<page>/api-reference/…` → `<page>/index.mdx`.
+          pages=$(git diff --cached --name-only -- docs | sed -nE 's#^docs/(.+)/api-reference/.*#\1#p' | sort -u)
+          mentions=
+          if [ -n "$pages" ]; then
+            # Whoever merged the changes it brings in, each once.
+            mentions=$(grep -oE '@[A-Za-z0-9-]+$' <<< "$named" | awk '!seen[$0]++' | xargs)
+            body+=$'\n\n'"The API reference changes on these pages a few minutes after this pull request merges:"
+            docs_url=$(jq -r '.url + .baseUrl' site.json)docs/next
+            for page in $pages; do
+              name=$(sed -nE 's/^title: *//p' "docs/$page/index.mdx" | head -1)
+              body+=$'\n'"- [${name:-$page}]($docs_url/$page/)"
+            done
+          elif [ "$COMMIT" != "$PREVIOUS" ]; then
+            body+=$'\n\n'"Only api-reference.lock.json changes: the source links move to the library commit above."
+          fi
+          body+=$'\n\n'"Prepared by $RUN_URL. Auto-merge merges it once **docs publish** builds it."
+
+          git config user.name "$BOT"
+          git config user.email "$BOT_EMAIL"
+          git commit --quiet -m "$title" -m "$source"
+          # Already on this main and with these files: left as it is, but for auto-merge and mentions.
+          if [ -n "$pr" ] && [ "$(git rev-parse "origin/$BRANCH^")" = "$(git rev-parse origin/main)" ] &&
+            git diff --quiet "origin/$BRANCH" HEAD; then
+            echo "::notice::#$pr already brings this in."
+          else
+            # Refused if the branch moved or appeared since the checkout.
+            expected=$(git rev-parse --verify --quiet "origin/$BRANCH" || true)
+            git push --force-with-lease="$BRANCH:$expected" origin "HEAD:refs/heads/$BRANCH"
+            if [ -n "$pr" ]; then
+              gh api --method PATCH "$pulls/$pr" -f title="$title" -f body="$body" > /dev/null
+            else
+              pr=$(gh api "$pulls" -f title="$title" -f body="$body" -f head="$BRANCH" -f base=main --jq .number)
+            fi
+          fi
+          # Auto-merge already on (an updated pull request keeps it) stays. GitHub refuses it for a
+          # pull request it would merge right away ("clean status"): the bot merges that one; a pull
+          # request it cannot merge either is closed, and the issue lists what it brings in.
+          auto_merge=$(gh pr view "$pr" --json autoMergeRequest --jq '.autoMergeRequest != null')
+          if [ "$auto_merge" != true ] && ! refused=$(gh pr merge "$pr" --auto --squash 2>&1); then
+            if ! grep -q 'clean status' <<< "$refused"; then
+              echo "$refused"
+              exit 1
+            fi
+            if gh pr merge "$pr" --squash; then
+              echo "::notice::Auto-merge could not be turned on for #$pr, so the bot merged it."
+            else
+              gh pr close "$pr"
+              echo "closed=$pr" >> "$GITHUB_OUTPUT"
+              echo "::error::#$pr could not be merged, so it was closed."
+              exit 1
+            fi
+          fi
+          # Whoever merged is asked in a comment, as an edit of the body notifies no one; only for a
+          # pull request that was not closed, and once: those the bot's comments already mention are
+          # left out.
+          asked=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --jq ".[] | select(.user.login == \"$BOT\") | .body")
+          new=
+          for mention in $mentions; do
+            if ! grep -qE "$mention([^A-Za-z0-9-]|$)" <<< "$asked"; then
+              new+=" $mention"
+            fi
+          done
+          if [ -n "$new" ]; then
+            gh pr comment "$pr" --body "${new# }, please check that the API reference reads right on the pages above."
+          fi
+
+  report:
+    needs: [generate, pull-request]
+    if: ${{ !cancelled() && needs.generate.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: screens-docs-bot
+    # For the link to the pull-request job.
+    permissions:
+      actions: read
+    steps:
+      - name: Get the bot's token
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SCREENS_DOCS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.SCREENS_DOCS_BOT_PRIVATE_KEY }}
+          permission-issues: write
+          permission-pull-requests: read
+
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Open, add to or close the issue
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          GENERATED: ${{ needs.generate.result }}
+          PULL_REQUEST: ${{ needs.pull-request.result }}
+          CLOSED: ${{ needs.pull-request.outputs.closed }}
+          # The bot's token cannot read the run's jobs.
+          ACTIONS_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ needs.generate.outputs.previous }}
+          IN_ORDER: ${{ needs.generate.outputs.in_order }}
+          LISTED_LEFT: ${{ needs.generate.outputs.listed_left }}
+          GENERATOR: ${{ needs.generate.outputs.generator }}
+          COMMIT: ${{ needs.generate.outputs.commit }}
+          FAILING: ${{ needs.generate.outputs.failing }}
+          # Who merged the library's pull request, sent with the library's event, so who started it.
+          EVENT_MERGED_BY: ${{ github.event.client_payload.merged_by }}
+          # Who merged the docs' pull request or ran the workflow by hand.
+          STARTED_BY: ${{ github.event_name != 'repository_dispatch' && github.actor || '' }}
+        run: |
+          source .github/scripts/api-reference.sh
+          is_sha "$GENERATOR" || GENERATOR=
+          issue=$(open_issue)
+
+          if [ "$GENERATED" = success ] && [ "$PULL_REQUEST" != failure ]; then
+            # After a change merged in the docs, what the issue lists failed with what came before
+            # it: once a commit generates, the commits after it are tried again one at a time, and
+            # a new issue names the first that fails. Otherwise the issue is closed once every commit
+            # it lists is published and the bot's pull request is merged: the run its merge starts
+            # closes it.
+            if [ -n "$issue" ] && [ "$IN_ORDER" = true ] && [ -n "$COMMIT" ]; then
+              gh issue close "$issue" --comment "Closed after a change in the docs: the library changes are tried again one at a time ($RUN_URL)."
+            elif [ -n "$issue" ] && [ "$LISTED_LEFT" != true ]; then
+              pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" -f base=main \
+                --jq '.[0].number // empty')
+              if [ -n "$pr" ]; then
+                echo "::notice::#$issue is closed once #$pr merges."
+              else
+                gh issue close "$issue" --comment "Fixed: everything listed here is published ($RUN_URL)."
+              fi
+            fi
+            exit 0
+          fi
+
+          # The bot's pull request was closed: it could not be merged. Later runs pass over what it
+          # brings in.
+          if [[ $CLOSED =~ ^[0-9]+$ ]] && is_sha "$COMMIT"; then
+            said=
+            if [ -n "$issue" ]; then
+              said=$(issue_text "$issue")
+            fi
+            if [ "$COMMIT" = "$PREVIOUS" ]; then
+              brings=$(brought_in "" "$GENERATOR" "$said")
+            else
+              brings=$(brought_in "$COMMIT" "" "$said")
+            fi
+            if [ -z "$brings" ] && [ -n "$issue" ]; then
+              echo "::notice::#$issue already names what #$CLOSED brings in."
+              exit 0
+            fi
+            # The job's key, as it has no name.
+            job=$(GH_TOKEN=$ACTIONS_TOKEN gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+              --jq '.jobs[] | select(.name == "pull-request") | .html_url' || true)
+            text="#$CLOSED was closed: it could not be merged (see why in ${job:-$RUN_URL}), so $LATER"
+            if [ -n "$brings" ]; then
+              text+=$'\n\n'"$brings"
+            fi
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --body "$text"
+            else
+              gh issue create --title "$ISSUE_TITLE" --body "$text"$'\n\n'"$HELP"
+            fi
+            exit 0
+          fi
+
+          # The open issue's list: a comment names only what it does not list yet.
+          listed=
+          if [ -n "$issue" ]; then
+            listed=$(issue_list "$issue")
+          fi
+
+          failing=()
+          for commit in $FAILING; do
+            if is_sha "$commit"; then
+              failing+=("$commit")
+            fi
+          done
+          # The first commit is the one gen:api fails since, unless the issue already names one and
+          # this run passed over what it lists.
+          cause=
+          if [ ${#failing[@]} -gt 0 ] && { ! grep -q '^gen:api fails' <<< "$listed" || [ "$IN_ORDER" = true ]; }; then
+            first=${failing[0]}
+            failing=("${failing[@]:1}")
+            entry=$(entry_of "$first")
+            link=${entry%% @*}
+            # Not singled out again: after a change merged in the docs, if it is the cause already;
+            # otherwise, if the issue names it at all.
+            if [ -n "$link" ] && [ "$IN_ORDER" = true ]; then
+              if grep -qF -e "fails since $link" -e "fails already at $link" <<< "$listed"; then
+                link=
+              fi
+            elif [ -n "$link" ] && grep -qF "$link" <<< "$listed"; then
+              link=
+            fi
+            if [ -n "$link" ]; then
+              if [ "$first" = "$PREVIOUS" ]; then
+                cause="gen:api fails already at $link, which the reference on main was generated from"
+                changed_by=${GENERATOR:+$(entry_in "$GITHUB_REPOSITORY" "$GENERATOR")}
+                if [ -n "$changed_by" ]; then
+                  cause+=$'\n\n'"The generator changed in $changed_by."
+                fi
+              else
+                cause="gen:api fails since $entry"
+              fi
+            fi
+          fi
+          # A commit whose pull request could not be opened is passed over too.
+          if [ "$PULL_REQUEST" = failure ] && [ "$COMMIT" != "$PREVIOUS" ]; then
+            failing+=("$COMMIT")
+          fi
+          items=$(items_of "${failing[*]}" "$listed")
+
+          # The cause and the list are read back: see .github/scripts/api-reference.sh.
+          text=
+          if [ "$PULL_REQUEST" = failure ]; then
+            text+=$'\n\n'"The bot's pull request could not be opened or updated; see the run."
+          fi
+          if [ -n "$cause" ]; then
+            text+=$'\n\n'"$cause"
+          fi
+          if [ -n "$items" ]; then
+            text+=$'\n\n'"Not published until this is fixed:$items"
+          fi
+          if [ -n "$issue" ]; then
+            if [ -z "$text" ]; then
+              echo "::notice::#$issue already lists everything this run found."
+              exit 0
+            fi
+            gh issue comment "$issue" --body "Failed again: $RUN_URL.$text"
+          else
+            started_by=${STARTED_BY:-$EVENT_MERGED_BY}
+            if [[ $started_by =~ ^[A-Za-z0-9-]+$ ]] && ! grep -qE "@$started_by([^A-Za-z0-9-]|$)" <<< "$text"; then
+              text+=$'\n\n'"Started by @$started_by."
+            fi
+            text+=$'\n\n'"$HELP"
+            gh issue create --title "$ISSUE_TITLE" --body "A run failed: $RUN_URL.$text"
+          fi
