@@ -16,7 +16,7 @@
 ## Test plan
 
 - [ ] `yarn build` passes locally (for a released version: in a checkout of `main`, after `yarn docs:assemble --dir <version>=<this checkout>`)
-- [ ] Visual check at `http://localhost:3000/react-native-screens-docs/`
+- [ ] Visual check with `yarn start`
 
 ## Screenshots / recordings
 

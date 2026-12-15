@@ -339,9 +339,10 @@ jobs:
             # Whoever merged the changes it brings in, each once.
             mentions=$(grep -oE '@[A-Za-z0-9-]+$' <<< "$named" | awk '!seen[$0]++' | xargs)
             body+=$'\n\n'"The API reference changes on these pages a few minutes after this pull request merges:"
+            docs_url=$(jq -r '.url + .baseUrl' site.json)docs/next
             for page in $pages; do
               name=$(sed -nE 's/^title: *//p' "docs/$page/index.mdx" | head -1)
-              body+=$'\n'"- [${name:-$page}]($DOCS_URL/$page/)"
+              body+=$'\n'"- [${name:-$page}]($docs_url/$page/)"
             done
           elif [ "$COMMIT" != "$PREVIOUS" ]; then
             body+=$'\n\n'"Only api-reference.lock.json changes: the source links move to the library commit above."

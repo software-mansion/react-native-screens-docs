@@ -6,7 +6,6 @@
 
 LIBRARY_REPOSITORY=software-mansion/react-native-screens
 LIBRARY=https://github.com/$LIBRARY_REPOSITORY
-DOCS_URL=https://docs.swmansion.com/react-native-screens-docs/docs/next
 BRANCH=bot/api-reference
 BOT='screens-docs-bot[bot]'
 # The address GitHub links to the bot's account, with its user ID.
