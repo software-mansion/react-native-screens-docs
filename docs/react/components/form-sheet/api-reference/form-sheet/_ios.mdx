@@ -2,7 +2,7 @@ import Anchor from '@theme/MDXComponents/A';
 
 <Anchor id="form-sheet-ios" />
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"26.1"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L97"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"26.1"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L106"}>
 #### ios.backgroundEffect {#form-sheet-ios-backgroundeffect}
 </ReferenceHeading>
 
@@ -19,7 +19,7 @@ The material is drawn behind the native container, so an opaque
 
 **See:** [UIPresentationController.backgroundEffect](https://developer.apple.com/documentation/uikit/uipresentationcontroller/backgroundeffect)
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L65"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L74"}>
 #### ios.preferredContentSize {#form-sheet-ios-preferredcontentsize}
 </ReferenceHeading>
 
@@ -41,7 +41,27 @@ when `widthFollowsPreferredContentSizeWhenEdgeAttached` is `true`.
 
 **See:** [UIViewController.preferredContentSize](https://developer.apple.com/documentation/uikit/uiviewcontroller/preferredcontentsize)
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L47"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"27"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L122"}>
+#### ios.preferredPlacement {#form-sheet-ios-preferredplacement}
+</ReferenceHeading>
+
+```ts
+preferredPlacement?: FormSheetPreferredPlacement;
+```
+
+Horizontal position of the sheet when it does not span the width of the
+presenting view.
+
+It takes effect only while the sheet is narrower than the presenting
+view: on iPad, on an unfolded iPhone Duo, or on iPhone in a compact-height
+environment when `prefersEdgeAttachedInCompactHeight` and
+`widthFollowsPreferredContentSizeWhenEdgeAttached` are `true`.
+
+**Default:** `'automatic'`
+
+**See:** [UISheetPresentationController.preferredPlacement](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/preferredplacement)
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L56"}>
 #### ios.prefersEdgeAttachedInCompactHeight {#form-sheet-ios-prefersedgeattachedincompactheight}
 </ReferenceHeading>
 
@@ -61,7 +81,7 @@ set. It has no effect in a regular-height environment.
 
 **See:** [UISheetPresentationController.prefersEdgeAttachedInCompactHeight](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersedgeattachedincompactheight)
 
-<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L84"}>
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L93"}>
 #### ios.widthFollowsPreferredContentSizeWhenEdgeAttached {#form-sheet-ios-widthfollowspreferredcontentsizewhenedgeattached}
 </ReferenceHeading>
 
@@ -86,3 +106,4 @@ width, which can differ from its width when `false`.
 
 [type:FormSheetBackgroundEffect]: #formsheetbackgroundeffect
 [type:FormSheetPreferredContentSizeIOS]: #formsheetpreferredcontentsizeios
+[type:FormSheetPreferredPlacement]: #formsheetpreferredplacement
