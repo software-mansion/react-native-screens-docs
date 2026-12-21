@@ -321,6 +321,13 @@
   --rns-platform-badge-visionos-color: var(--swm-off-white);
   --rns-platform-badge-windows-background: var(--swm-navy-light-80);
   --rns-platform-badge-windows-color: var(--swm-off-white);
+
+  /*
+  GitHub's logo (the navbar item, the API reference's source links), in the colours its logo
+  guidelines allow (https://brand.github.com/foundations/logo): the highest contrast one, as
+  they advise when in doubt.
+  */
+  --rns-github-logo-color: #000;
 }
 
 :root[data-theme='dark'] {
@@ -533,6 +540,8 @@
   --rns-platform-badge-visionos-color: var(--swm-off-white);
   --rns-platform-badge-windows-background: var(--swm-navy-light-80);
   --rns-platform-badge-windows-color: var(--swm-off-white);
+
+  --rns-github-logo-color: #fff;
 }
 
 /*

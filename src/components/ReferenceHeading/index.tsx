@@ -56,7 +56,7 @@ function useVersionLock(): Lock {
   return (customFields.apiReferenceLocks as Record<string, Lock>)[version];
 }
 
-/** `</>`: a link to the declaration, opened in a new tab. */
+/** The GitHub logo: a link to the declaration, opened in a new tab. */
 function SourceLink({ source }: { source: string }) {
   const lock = useVersionLock();
   const href = `${lock.repository}/blob/${lock.commit}/${source}`;
@@ -68,19 +68,7 @@ function SourceLink({ source }: { source: string }) {
       rel="noopener noreferrer"
       title="View source on GitHub"
       aria-label="View source on GitHub">
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true">
-        <polyline points="16 18 22 12 16 6" />
-        <polyline points="8 6 2 12 8 18" />
-      </svg>
+      <span className={styles.sourceIcon} aria-hidden="true" />
     </a>
   );
 }
@@ -100,10 +88,12 @@ export default function ReferenceHeading({
 }: ReferenceHeadingProps) {
   return (
     <div className={`reference-heading ${styles.row}`}>
-      {children}
-      {platforms.map(entry => (
-        <PlatformChip key={entry.platform} {...entry} />
-      ))}
+      <div className={styles.heading}>
+        {children}
+        {platforms.map(entry => (
+          <PlatformChip key={entry.platform} {...entry} />
+        ))}
+      </div>
       {source && <SourceLink source={source} />}
     </div>
   );

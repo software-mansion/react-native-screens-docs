@@ -17,6 +17,7 @@ import {
   type SomeType,
 } from 'typedoc';
 
+import { TS_BLOCK } from './format-signatures.mts';
 import { reactNativeType } from './react-native-types.mts';
 import type { InlineContext } from './types.mts';
 
@@ -135,7 +136,7 @@ export function unlinkedNames(
   typeNames: Set<string>,
 ): string[] {
   const unlinked = new Set<string>();
-  for (const [, code] of body.matchAll(/^```ts\n([\s\S]*?)\n```$/gm)) {
+  for (const [, code] of body.matchAll(TS_BLOCK)) {
     // One pass, so a `//` inside a string is not taken for a comment.
     const text = code!.replace(
       /\/\*[\s\S]*?\*\/|\/\/.*$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/gm,
@@ -157,14 +158,14 @@ export function unlinkedNames(
 }
 
 // The same rule is in src/theme/CodeBlock/Line/Token, over Prism's tokens.
-const BEFORE_KEY = /(?:^|[{(,;])\s*$/;
+const BEFORE_KEY = /(?:^|[{([,;])\s*$/;
 const AFTER_KEY = /^\s*\??:/;
 
 /**
- * A key or a parameter name: it starts its line or follows `{`, `(`, `,` or `;`, and a `:` or
- * `?:` follows it. `A extends B ? C : D` keeps `C`, which follows `?`.
+ * A key, a parameter or a tuple member's label: it starts its line or follows `{`, `(`, `[`, `,`
+ * or `;`, and a `:` or `?:` follows it. `A extends B ? C : D` keeps `C`, which follows `?`.
  */
-function isKeyOrParameter(
+export function isKeyOrParameter(
   text: string,
   index: number,
   length: number,

@@ -51,9 +51,6 @@ declare module 'typedoc-plugin-markdown' {
   }
 }
 
-// A rule between a family page's top-level blocks: each component section, and the types.
-const SEPARATOR = '\n\n***\n\n';
-
 /** Docusaurus's MDX `a`, imported where a part needs an anchor without a heading. */
 const ANCHOR_IMPORT = "import Anchor from '@theme/MDXComponents/A';";
 
@@ -61,15 +58,18 @@ const ANCHOR_IMPORT = "import Anchor from '@theme/MDXComponents/A';";
 // `## API Reference`; the types sit one below. The table of contents lists down to this level, so
 // it shows the sections and Types but not each type. A page without components (Common Types)
 // has no Types heading, as its API Reference holds nothing else, but its types keep the same
-// level. A member is one level below its entry.
+// level. A member is one level below its entry. Sections are the only declaration headings at
+// this level, so the page's CSS (src/css/reference.css, ReferenceHeading/styles.module.css)
+// tells them apart by their h3.
 const TOP_LEVEL = 3;
 const TYPE_LEVEL = TOP_LEVEL + 1;
 const TYPES_HEADING = `${'#'.repeat(TOP_LEVEL)} Types {#types}`;
 
 /**
- * A heading in a `<ReferenceHeading>` with a chip per platform of the `@platform` tag of
+ * A heading in a `<ReferenceHeading>`, with a chip per platform of the `@platform` tag of
  * `platformsFrom` (the reflection itself unless given) and a link to the reflection's
- * declaration; with neither, the plain heading.
+ * declaration where they exist. Every declaration heading gets the row, so the page's CSS can
+ * rely on it.
  */
 function referenceHeading(
   reflection: DeclarationReflection,
@@ -85,9 +85,7 @@ function referenceHeading(
     platforms.length > 0 && `platforms={${JSON.stringify(platforms)}}`,
     source && `source={${JSON.stringify(source)}}`,
   ].filter(Boolean);
-  return props.length > 0
-    ? `<ReferenceHeading ${props.join(' ')}>\n${heading}\n</ReferenceHeading>`
-    : heading;
+  return `<ReferenceHeading${props.map(prop => ` ${prop}`).join('')}>\n${heading}\n</ReferenceHeading>`;
 }
 
 /**
@@ -245,11 +243,11 @@ function partName(section: Section): string {
  * index.mts to write — a template can only return the one file TypeDoc asked for.
  *
  * A component's `ios.x` / `android.x` props get a part each, and its commands one more, right
- * after the section's own and with no separator between them, so they read as the rest of that
- * section. Each platform part opens with an empty anchor (`#host-ios`), the target of links to
- * the platform props type and to the `ios` prop. The anchor is Docusaurus's MDX `a` component,
- * which registers the id with the build's broken-anchor check and offsets the scroll target
- * under the navbar; MDX renders a literal `<a id>` without either.
+ * after the section's own, so they read as the rest of that section. Each platform part opens
+ * with an empty anchor (`#host-ios`), the target of links to the platform props type and to the
+ * `ios` prop. The anchor is Docusaurus's MDX `a` component, which registers the id with the
+ * build's broken-anchor check and offsets the scroll target under the navbar; MDX renders a
+ * literal `<a id>` without either.
  */
 function renderFeaturePage(ctx: RnsThemeContext, layout: Layout): string {
   const root = outputRoot(layout.feature);
@@ -340,15 +338,16 @@ function renderFeaturePage(ctx: RnsThemeContext, layout: Layout): string {
     return usages.join('\n\n');
   };
 
-  // A rule after each component section; the types are one block, without rules between them.
-  const blocks = components.map(render);
-  if (types.length > 0) {
-    const heading = components.length > 0 ? [TYPES_HEADING] : [];
-    blocks.push([...heading, ...types.map(render)].join('\n\n'));
-  }
+  // The generator writes no rules between the blocks: src/css/reference.css draws one above each
+  // section, type and member heading that follows content.
+  const blocks = [
+    ...components.map(render),
+    ...(components.length > 0 && types.length > 0 ? [TYPES_HEADING] : []),
+    ...types.map(render),
+  ];
 
   ctx.page.rnsParts = { root, parts, imports };
-  return blocks.join(SEPARATOR);
+  return blocks.join('\n\n');
 }
 
 class RnsThemeContext extends MarkdownThemeContext {
