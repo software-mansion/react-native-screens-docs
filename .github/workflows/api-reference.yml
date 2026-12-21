@@ -296,9 +296,11 @@ jobs:
           # must be the same: nothing changed or deleted against the patch, and nothing main writes
           # that the patch lacks.
           node scripts/family-pages.mjs > /dev/null
-          # Two assignments, so that `-e` stops the step if either command fails.
+          # Two assignments, so that `-e` stops the step if either command fails. Both look only at
+          # the files family-pages.mjs writes: a reference page the patch deletes is gone from the
+          # index but still on disk, so it would show up as untracked.
           changed=$(git diff --name-only -- sidebar-families.json ':(glob)docs/**/index.mdx')
-          missing=$(git ls-files --others --exclude-standard -- docs sidebar-families.json)
+          missing=$(git ls-files --others --exclude-standard -- sidebar-families.json ':(glob)docs/**/index.mdx')
           if [ -n "$changed$missing" ]; then
             printf '%s\n' $changed $missing
             echo "::error::The patch's pages or sidebar sections are not what FEATURES makes; see the lines above."
