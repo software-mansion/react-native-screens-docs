@@ -54,8 +54,14 @@ table thead tr {
 
 /*
 The navbar's GitHub item (`className: 'header-github'` in docusaurus.config.js). The icon is
-a mask, not an <img>, so it takes the navbar link colour and its hover colour.
+GitHub's logo as a mask, in the colour colors.css gives it; on hover or keyboard focus it grows
+by this scale and keeps that colour, like the API reference's source links
+(src/components/ReferenceHeading).
 */
+:root {
+  --rns-github-logo-hover-scale: 1.25;
+}
+
 .header-github {
   margin-left: 1.5em;
 }
@@ -65,11 +71,29 @@ a mask, not an <img>, so it takes the navbar link colour and its hover colour.
   height: 24px;
   width: 24px;
 
-  mask: url(/static/img/github.svg) no-repeat 100% 100%;
-  mask-size: cover;
+  mask: url(/static/img/github.svg) no-repeat center / contain;
   content: '';
 
-  background-color: var(--ifm-navbar-link-color);
+  background-color: var(--rns-github-logo-color);
+  transition: transform var(--ifm-transition-fast) ease;
+}
+
+.header-github:is(:hover, :focus-visible):before {
+  transform: scale(var(--rns-github-logo-hover-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-github:before {
+    transition: none;
+  }
+}
+
+/* In Windows' high contrast mode the mask's background would take the page's colour. */
+@media (forced-colors: active) {
+  .header-github:before {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
 }
 
 @media (max-height: 768px) {
@@ -77,10 +101,6 @@ a mask, not an <img>, so it takes the navbar link colour and its hover colour.
     height: 20px;
     width: 20px;
   }
-}
-
-.header-github:hover:before {
-  background-color: var(--ifm-navbar-link-hover-color);
 }
 
 /*
@@ -100,6 +120,15 @@ classes are CSS-module hashes (`codeBlockContent_xxxx`), hence the substring mat
 /* Add small padding, when some of the lines are too long in a code block */
 [class*='codeBlockLines'] span:last-of-type {
   margin-right: 1em;
+}
+
+/*
+The version banner with square corners, like the admonitions. t-rex-ui gives every alert its
+offset shadow, but squares only its own admonitions, so the banner would keep Infima's rounded
+corners.
+*/
+.theme-doc-version-banner {
+  border-radius: 0;
 }
 
 .theme-doc-version-badge {
