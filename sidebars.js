@@ -6,7 +6,6 @@
 //   React Containers           the families of FEATURES under react/containers/
 //   React Components & Modals  the families of FEATURES under react/components/
 //   React Common Types
-//   Guides
 //   Meta
 //
 // The sidebar is at most two levels deep: section → page. A family (Stack, Tabs, …) is ONE
@@ -48,13 +47,8 @@ const sidebars = {
     },
     {
       type: 'category',
-      label: 'Guides',
-      items: ['guides/how-to-build-a-navigator'],
-    },
-    {
-      type: 'category',
       label: 'Meta',
-      items: ['meta/contributing/index', 'meta/architecture/index'],
+      items: ['meta/contributing/index'],
     },
   ],
 };
