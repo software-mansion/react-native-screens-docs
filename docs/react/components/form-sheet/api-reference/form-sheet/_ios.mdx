@@ -41,7 +41,7 @@ when `widthFollowsPreferredContentSizeWhenEdgeAttached` is `true`.
 
 **See:** [UIViewController.preferredContentSize](https://developer.apple.com/documentation/uikit/uiviewcontroller/preferredcontentsize)
 
-<ReferenceHeading platforms={[{"platform":"ios","from":"27"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L122"}>
+<ReferenceHeading platforms={[{"platform":"ios","from":"27"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L123"}>
 #### ios.preferredPlacement {#form-sheet-ios-preferredplacement}
 </ReferenceHeading>
 
@@ -55,7 +55,8 @@ presenting view.
 It takes effect only while the sheet is narrower than the presenting
 view: on iPad, on an unfolded iPhone Duo, or on iPhone in a compact-height
 environment when `prefersEdgeAttachedInCompactHeight` and
-`widthFollowsPreferredContentSizeWhenEdgeAttached` are `true`.
+`widthFollowsPreferredContentSizeWhenEdgeAttached` are `true`. It is
+ignored while the sheet is anchored to a source view (`sourceViewId`).
 
 **Default:** `'automatic'`
 
@@ -80,6 +81,48 @@ set. It has no effect in a regular-height environment.
 **Default:** `false`
 
 **See:** [UISheetPresentationController.prefersEdgeAttachedInCompactHeight](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersedgeattachedincompactheight)
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L158"}>
+#### ios.sourceViewId {#form-sheet-ios-sourceviewid}
+</ReferenceHeading>
+
+```ts
+sourceViewId?: string;
+```
+
+`id` of the [SheetSourceView](../../../sheet-source-view/index.mdx#sheet-source-view) the sheet anchors to.
+
+The sheet is centered over the source view, as close as the screen edges allow.
+A floating sheet, such as on iPad in full screen or on an unfolded iPhone
+Duo, moves on both axes. A sheet attached to the bottom edge moves only
+horizontally, so it moves only when it is narrower than the screen, such as
+in iPhone landscape with `widthFollowsPreferredContentSizeWhenEdgeAttached`.
+The position of the source view is used even when the source view is
+clipped, for example scrolled out of sight in a `ScrollView`.
+
+The source view must be in the same window as the sheet. While no source
+view with this `id` is in the window, for example when it is unmounted,
+its screen is covered by a pushed screen, its tab is not selected or its
+split column is hidden, the sheet uses the default placement. While the
+sheet is anchored, `preferredPlacement` is ignored.
+
+While the sheet is open, it moves when this prop changes, when the source
+view enters or leaves the window, and, without animation, when the source
+view is in another sheet that moves.
+
+:::warning
+
+The sheet keeps following this prop and its source view while it
+dismisses. Changing the prop, or unmounting the source view, during the
+dismissal moves the sheet towards its new placement, for example the
+center of the screen, as it slides away. Keep both unchanged until
+`onDidDisappear`.
+
+:::
+
+**Default:** The sheet uses the default placement.
+
+**See:** [UISheetPresentationController.sourceView](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/sourceview)
 
 <ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/form-sheet/FormSheet.ios.types.ts#L93"}>
 #### ios.widthFollowsPreferredContentSizeWhenEdgeAttached {#form-sheet-ios-widthfollowspreferredcontentsizewhenedgeattached}

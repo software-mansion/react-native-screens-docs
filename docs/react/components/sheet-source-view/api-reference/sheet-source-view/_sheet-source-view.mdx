@@ -1,0 +1,19 @@
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/sheet-source-view/SheetSourceView.types.ts#L6"}>
+### SheetSourceView {#sheet-source-view}
+</ReferenceHeading>
+
+Accepts React Native's [View props](https://reactnative.dev/docs/view#props).
+
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/sheet-source-view/SheetSourceView.types.ts#L17"}>
+#### id {#sheet-source-view-id}
+</ReferenceHeading>
+
+```ts
+id: string;
+```
+
+Identifier a sheet refers to in its `ios.sourceViewId` to anchor to this
+view.
+
+Keep it unique among the mounted source views. When several mounted source
+views share it, the one mounted last is used.

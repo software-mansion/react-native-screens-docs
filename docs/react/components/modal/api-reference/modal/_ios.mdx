@@ -38,4 +38,23 @@ safe area. It has no effect in a regular-height environment.
 
 **See:** [UISheetPresentationController.prefersEdgeAttachedInCompactHeight](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/prefersedgeattachedincompactheight)
 
+<ReferenceHeading platforms={[{"platform":"ios"}]} source={"src/components/modals/modal/Modal.ios.types.ts#L56"}>
+#### ios.sourceViewId {#modal-ios-sourceviewid}
+</ReferenceHeading>
+
+```ts
+sourceViewId?: string;
+```
+
+`id` of the [SheetSourceView](../../../sheet-source-view/index.mdx#sheet-source-view) the modal anchors to.
+
+Follows the style the modal resolves to: on iOS 18 and later it behaves
+like `ios.sourceViewId` of [FormSheet](../../../form-sheet/index.mdx#form-sheet), earlier like that of
+[PageSheet](../../../page-sheet/index.mdx#page-sheet), including the caution about changing it while the
+modal dismisses.
+
+**Default:** The modal uses the default placement.
+
+**See:** [UISheetPresentationController.sourceView](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/sourceview)
+
 [type:ModalBackgroundEffect]: #modalbackgroundeffect
