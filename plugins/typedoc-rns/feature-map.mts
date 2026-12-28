@@ -203,6 +203,19 @@ export const FEATURES: Record<string, Feature> = {
       },
     ],
   },
+  'components/modals/sheet-source-view': {
+    entryPoint: `${LIB}/components/modals/sheet-source-view/index.ts`,
+    label: 'SheetSourceView',
+    dir: 'react/components/sheet-source-view',
+    components: [
+      {
+        id: 'sheet-source-view',
+        label: 'SheetSourceView',
+        props: 'SheetSourceViewProps',
+        merged: ['SheetSourceView'],
+      },
+    ],
+  },
   'components/modals/contained-modal': {
     entryPoint: `${LIB}/components/modals/contained-modal/index.ts`,
     label: 'ContainedModal',
